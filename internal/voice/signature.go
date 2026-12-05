@@ -43,7 +43,9 @@ func (h *Handler) requireTwilio(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !validSignature(h.authToken, h.publicURL+r.URL.RequestURI(), r.PostForm, r.Header.Get("X-Twilio-Signature")) {
-			h.log.Warn("rejected unsigned voice request", "path", r.URL.Path)
+			h.log.Warn("rejected voice request: bad or missing Twilio signature",
+				"checked_url", h.publicURL+r.URL.RequestURI(), "has_signature", r.Header.Get("X-Twilio-Signature") != "",
+				"token_set", h.authToken != "")
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}

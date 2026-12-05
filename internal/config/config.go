@@ -26,17 +26,18 @@ func (c Config) CallBackEnabled() bool {
 	return c.TwilioSID != "" && c.TwilioAuthToken != "" && c.TwilioNumber != "" && c.PublicURL != ""
 }
 
-// Load builds a Config from the environment, applying defaults.
+// Load builds a Config from the environment, applying defaults. Values are trimmed,
+// because a stray space in a pasted secret silently breaks signature checks.
 func Load() Config {
 	return Config{
 		Port:            env("PORT", "8080"),
-		GeminiAPIKey:    os.Getenv("GEMINI_API_KEY"),
+		GeminiAPIKey:    env("GEMINI_API_KEY", ""),
 		GeminiModel:     env("GEMINI_MODEL", DefaultModel),
-		PublicURL:       strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"),
+		PublicURL:       strings.TrimRight(env("PUBLIC_URL", ""), "/"),
 		AgentPhone:      env("AGENT_PHONE", "+910000000000"),
-		TwilioAuthToken: os.Getenv("TWILIO_AUTH_TOKEN"),
-		TwilioSID:       os.Getenv("TWILIO_ACCOUNT_SID"),
-		TwilioNumber:    os.Getenv("TWILIO_NUMBER"),
+		TwilioAuthToken: env("TWILIO_AUTH_TOKEN", ""),
+		TwilioSID:       env("TWILIO_ACCOUNT_SID", ""),
+		TwilioNumber:    env("TWILIO_NUMBER", ""),
 	}
 }
 
