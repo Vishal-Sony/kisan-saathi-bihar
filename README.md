@@ -31,7 +31,9 @@ The goals from the brief are **cheaper** (no overpaying for inputs, no needless 
 
 **3. Always an answer.** If Gemini is slow (6 s timeout), down, or returns bad JSON, the farmer gets the rule-based verdict. If the weather service is down, pest advice still works. With no network at all, the cached app estimates SellSmart on the phone itself.
 
-**4. People and phones, not just screens.** On any page farmers can tap *Read aloud*, *Talk to a person* or *Free call*. On the phone channel they speak freely (Gemini turns speech into form fields, with a keyword fallback), hear the same advice as the web app, and say "agent" at any point to reach a human.
+**4. A dashboard and a memory.** The home screen is a dashboard for the farmer's own context: money protected so far, a chart comparing the government MSP with the typical trader price, a calendar of when the PACS buys their crop, today's pest risk from live district weather, and how many bags of urea and DAP their acres need at the legal price. Every check is saved to the farmer's **history** on the server, together with the money the advice protected, and the history page charts it.
+
+**5. People and phones, not just screens.** Every heading, step and fact has its own *read aloud* button. It shows on hover on desktop and is always visible on phones, and it uses the phone's own speech engine, so it works offline. Every page also offers *Free call* and *Talk to a person*. On the phone channel they speak freely (Gemini turns speech into form fields, with a keyword fallback), hear the same advice as the web app, and say "agent" at any point to reach a human.
 
 ## How It Works
 ```
@@ -65,6 +67,7 @@ Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Pest guidance is general.** It is drawn from ICAR/state advisories. We name no chemical doses and always route chemical decisions to the local KVK.
 - **The farmer knows their district and crop.** On calls, if the district is missed, we use Patna and say so.
 - **The project is in English** as the brief requires; read-aloud uses an Indian English voice. Hindi and Bhojpuri are next.
+- **History storage:** history is stored server-side per anonymous farmer ID (a random cookie, with no name or phone number), in a bounded JSON-lines file (`HISTORY_FILE`). Render's free disk is ephemeral, so history lasts until the next deploy there. Production would put the same `history.Store` interface on Postgres.
 - **Telephony demo limits:** Twilio trial numbers can only call verified numbers. Production would use an Indian toll-free or missed-call number.
 
 ## Run locally
