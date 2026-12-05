@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="hero-art">{{template "icon-sun"}}</div>
+<h1>A fair deal at every stage.</h1>
+<p class="lead">From seed to sale. Pick what you need help with today.</p>
+{{if not .Profile}}<p><a class="btn" href="/profile">Tell us about your farm first</a></p>{{end}}
+<ul class="tiles">
+{{range .Body}}
+  <li><a class="tile tile-{{.StageClass}}" href="/{{.Name}}">
+    {{if eq .Icon "sell"}}{{template "icon-sell"}}{{else if eq .Icon "inputs"}}{{template "icon-inputs"}}{{else}}{{template "icon-pests"}}{{end}}
+    <span class="stage">{{.Stage}}</span>
+    <span class="title">{{.Title}}</span>
+    <span>{{.Blurb}}</span>
+  </a></li>
+{{else}}
+  <li class="muted">Modules are loading. Please check back soon.</li>
+{{end}}
+</ul>
+{{end}}

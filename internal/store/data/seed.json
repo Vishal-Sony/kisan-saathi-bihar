@@ -1,0 +1,54 @@
+{
+  "districts": [
+    {"name": "Darbhanga", "zone": "north", "lat": 26.15, "lon": 85.90},
+    {"name": "Madhubani", "zone": "north", "lat": 26.35, "lon": 86.07},
+    {"name": "Muzaffarpur", "zone": "north", "lat": 26.12, "lon": 85.39},
+    {"name": "Purnia", "zone": "north", "lat": 25.78, "lon": 87.47},
+    {"name": "Saharsa", "zone": "north", "lat": 25.88, "lon": 86.60},
+    {"name": "Samastipur", "zone": "north", "lat": 25.86, "lon": 85.78},
+    {"name": "West Champaran", "zone": "north", "lat": 27.15, "lon": 84.35},
+    {"name": "Katihar", "zone": "north", "lat": 25.54, "lon": 87.57},
+    {"name": "Patna", "zone": "south", "lat": 25.59, "lon": 85.14},
+    {"name": "Gaya", "zone": "south", "lat": 24.80, "lon": 85.00},
+    {"name": "Nalanda", "zone": "south", "lat": 25.13, "lon": 85.45},
+    {"name": "Aurangabad", "zone": "south", "lat": 24.75, "lon": 84.37},
+    {"name": "Rohtas", "zone": "south", "lat": 24.95, "lon": 84.03},
+    {"name": "Bhojpur", "zone": "south", "lat": 25.56, "lon": 84.66},
+    {"name": "Nawada", "zone": "south", "lat": 24.88, "lon": 85.54}
+  ],
+  "crops": [
+    {"id": "paddy", "name": "Paddy (rice)"},
+    {"id": "wheat", "name": "Wheat"},
+    {"id": "maize", "name": "Maize"}
+  ],
+  "msp": [
+    {"crop": "paddy", "season": "KMS 2025-26", "perQuintal": 2369, "source": "Govt of India MSP notification (PIB)", "asOf": "2025-05"},
+    {"crop": "maize", "season": "KMS 2025-26", "perQuintal": 2400, "source": "Govt of India MSP notification (PIB)", "asOf": "2025-05"},
+    {"crop": "wheat", "season": "RMS 2025-26", "perQuintal": 2425, "source": "Govt of India MSP notification (PIB)", "asOf": "2024-10"}
+  ],
+  "priceBands": [
+    {"crop": "paddy", "zone": "north", "perQuintal": 1950, "source": "Indicative village trader price (NCAER/press reports: Rs 350-450 below MSP)", "asOf": "2026-12"},
+    {"crop": "paddy", "zone": "south", "perQuintal": 2000, "source": "Indicative village trader price (NCAER/press reports: Rs 350-450 below MSP)", "asOf": "2026-12"},
+    {"crop": "wheat", "zone": "north", "perQuintal": 2050, "source": "Indicative village trader price", "asOf": "2026-12"},
+    {"crop": "wheat", "zone": "south", "perQuintal": 2100, "source": "Indicative village trader price", "asOf": "2026-12"},
+    {"crop": "maize", "zone": "north", "perQuintal": 2000, "source": "Indicative village trader price", "asOf": "2026-12"},
+    {"crop": "maize", "zone": "south", "perQuintal": 2050, "source": "Indicative village trader price", "asOf": "2026-12"}
+  ],
+  "moistureRules": [
+    {"crop": "paddy", "standardPct": 17, "kgPerQuintalPerPoint": 1, "source": "FCI uniform specification (indicative deduction 1 kg/qtl per extra point)", "asOf": "2025"},
+    {"crop": "wheat", "standardPct": 12, "kgPerQuintalPerPoint": 1, "source": "FCI uniform specification (indicative)", "asOf": "2025"},
+    {"crop": "maize", "standardPct": 14, "kgPerQuintalPerPoint": 1, "source": "FCI uniform specification (indicative)", "asOf": "2025"}
+  ],
+  "storageRisks": [
+    {"crop": "paddy", "zone": "north", "lossPctPerMonth": 1.5, "note": "Humid north Bihar: dry to 14% and use sealed bags", "source": "Indicative; Illinois ADM Institute Bihar post-harvest study (up to 10% cereal loss)", "asOf": "2018"},
+    {"crop": "paddy", "zone": "south", "lossPctPerMonth": 1.0, "note": "Dry and store off the floor", "source": "Indicative; Illinois ADM Institute Bihar post-harvest study", "asOf": "2018"},
+    {"crop": "wheat", "zone": "north", "lossPctPerMonth": 1.0, "note": "Store in sealed bags away from damp walls", "source": "Indicative", "asOf": "2018"},
+    {"crop": "wheat", "zone": "south", "lossPctPerMonth": 0.8, "note": "Store in sealed bags", "source": "Indicative", "asOf": "2018"},
+    {"crop": "maize", "zone": "north", "lossPctPerMonth": 3.0, "note": "High aflatoxin risk in humid storage; moulded maize sells about 30% lower", "source": "Indicative; Illinois ADM Institute (aflatoxin in 36% of samples)", "asOf": "2018"},
+    {"crop": "maize", "zone": "south", "lossPctPerMonth": 2.0, "note": "Dry to 12-13% before storing to avoid aflatoxin", "source": "Indicative; Illinois ADM Institute", "asOf": "2018"}
+  ],
+  "pacsWindows": [
+    {"crop": "paddy", "openMonth": 11, "closeMonth": 2, "register": "https://dbtagriculture.bihar.gov.in", "source": "Bihar cooperative dept procurement schedule (2025-26 ran Nov-Feb)", "asOf": "2025-11"},
+    {"crop": "wheat", "openMonth": 4, "closeMonth": 6, "register": "https://dbtagriculture.bihar.gov.in", "source": "Bihar wheat procurement (indicative Apr-Jun)", "asOf": "2025-04"}
+  ]
+}

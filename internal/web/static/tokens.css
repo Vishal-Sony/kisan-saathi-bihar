@@ -1,0 +1,48 @@
+/* Kisan Saathi design tokens: the single source of truth for colour, type and spacing.
+   Every other stylesheet uses these variables; no raw values elsewhere. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/static/fonts/patrick-hand.woff2") format("woff2");
+  font-display: swap; /* text shows immediately in the system font on slow networks */
+}
+:root {
+  /* colour */
+  --paper: #ffffff;
+  --paper-soft: #f6f5f0;
+  --ink: #111111;
+  --ink-soft: #3d3d3d;
+  --field: #0e3b2e;        /* deep green: header, primary actions */
+  --field-ink: #f4f1e8;    /* text on field */
+  --sky: #7fc8f8;
+  --sky-soft: #e3f3fd;
+  --sun: #f2c14e;
+  --good: #1f7a4d;
+  --good-soft: #e5f3ec;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --bad: #b3261e;
+  --bad-soft: #fbe7e5;
+  --line: #d9d6cc;
+  --focus: #1a5fb4;
+
+  /* type */
+  --font-hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --text-base: clamp(1.125rem, 1rem + 0.5vw, 1.25rem); /* 18-20px body */
+  --text-lg: clamp(1.375rem, 1.2rem + 0.8vw, 1.5rem);
+  --text-xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+  --text-2xl: clamp(2.125rem, 1.6rem + 2.4vw, 2.75rem);
+  --leading: 1.5;
+
+  /* space, shape, touch */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+  --radius: 16px;
+  --radius-pill: 999px;
+  --stroke: 2.5px;
+  --tap: 48px;
+  --content-max: 46rem;
+}

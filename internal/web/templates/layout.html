@@ -1,0 +1,33 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Kisan Saathi</title>
+<meta name="description" content="Kisan Saathi helps Bihar farmers get a fair deal at every stage: buying inputs, protecting crops and selling the harvest.">
+<meta name="theme-color" content="#0e3b2e">
+<link rel="preload" href="/static/fonts/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/">kisan saathi.</a>
+    {{with .Profile}}<span class="who">{{.District}} · {{.CropName}} · <a href="/profile">change</a></span>{{end}}
+  </div>
+</header>
+<main id="main">
+{{template "content" .}}
+</main>
+<div class="helpbar" role="region" aria-label="Help">
+  <div class="helpbar-inner">
+    <button type="button" class="btn btn-ghost" id="read-aloud" hidden>{{template "icon-speaker"}} Read aloud</button>
+    <a class="btn" href="tel:{{.AgentPhone}}">{{template "icon-phone"}} Talk to a person</a>
+  </div>
+</div>
+<footer class="muted">Prices are indicative. Always confirm with your local agriculture office.</footer>
+</body>
+</html>{{end}}
