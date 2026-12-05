@@ -41,7 +41,9 @@
   --space-4: 2rem;
   --space-6: 3rem;
   --radius: 16px;
-  --radius-pill: 999px;
+  --radius-btn: 12px;
+  --ease: 150ms ease-out;
+  --field-hover: #165a45;
   --stroke: 2.5px;
   --tap: 48px;
   --content-max: 46rem;

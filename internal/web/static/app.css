@@ -57,12 +57,19 @@ fieldset { border: var(--stroke) solid var(--line); border-radius: var(--radius)
 .choice input { width: 1.5rem; min-height: 1.5rem; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
-  min-height: var(--tap); padding: 0.75rem var(--space-3); border-radius: var(--radius-pill);
+  min-height: var(--tap); padding: 0.75rem var(--space-3); border-radius: var(--radius-btn);
+  transition: background-color var(--ease), color var(--ease), transform var(--ease), box-shadow var(--ease);
   border: var(--stroke) solid var(--field); background: var(--field); color: var(--field-ink);
   font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; width: 100%;
 }
 @media (min-width: 40rem) { .btn { width: auto; } }
+.btn:hover { background: var(--field-hover); border-color: var(--field-hover); transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
 .btn-ghost { background: var(--paper); color: var(--field); }
+.btn-ghost:hover { background: var(--field); color: var(--field-ink); border-color: var(--field); }
+.tile { transition: transform var(--ease), box-shadow var(--ease); }
+.tile:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--ink); }
+@media (prefers-reduced-motion: reduce) { .btn, .tile { transition: none; } .btn:hover, .tile:hover { transform: none; } }
 .btn svg { width: 24px; height: 24px; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0; }
 .error-box { border: var(--stroke) solid var(--bad); background: var(--bad-soft); border-radius: var(--radius); padding: var(--space-2); }
@@ -72,7 +79,7 @@ fieldset { border: var(--stroke) solid var(--line); border-radius: var(--radius)
 .verdict-good { background: var(--good-soft); border-color: var(--good); }
 .verdict-warn { background: var(--warn-soft); border-color: var(--warn); }
 .verdict-bad { background: var(--bad-soft); border-color: var(--bad); }
-.badge { display: inline-block; padding: 0.15rem 0.75rem; border-radius: var(--radius-pill); color: var(--paper); font-weight: 700; font-size: 1rem; }
+.badge { display: inline-block; padding: 0.15rem 0.75rem; border-radius: 8px; color: var(--paper); font-weight: 700; font-size: 1rem; }
 .badge-good { background: var(--good); }
 .badge-warn { background: var(--warn); }
 .badge-bad { background: var(--bad); }
