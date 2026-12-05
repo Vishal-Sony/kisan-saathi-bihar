@@ -100,10 +100,24 @@ func TestForgedRequestRejected(t *testing.T) {
 	}
 }
 
+func TestCallKey(t *testing.T) {
+	h, _ := setup(t)
+	key := callKey(token)
+	if rec := post(h, "/voice/incoming?k="+key, url.Values{"CallSid": {"x"}}, false); rec.Code != 200 || !strings.Contains(rec.Body.String(), "k="+key) {
+		t.Fatalf("valid key must be accepted and carried into next steps: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := post(h, "/voice/incoming?k=wrong", url.Values{"CallSid": {"x"}}, false); rec.Code != http.StatusForbidden {
+		t.Fatalf("wrong key must be rejected: %d", rec.Code)
+	}
+	if callKey("") != "" {
+		t.Fatal("no token, no key")
+	}
+}
+
 func TestMenuRouting(t *testing.T) {
 	h, _ := setup(t)
 	tests := []struct{ speech, want string }{
-		{"I want to sell my paddy", `action="/voice/answer?m=sell"`},
+		{"I want to sell my paddy", `action="/voice/answer?m=sell&amp;k=`},
 		{"agent please", "<Dial>+911234567890</Dial>"},
 		{"blah", "did not understand"},
 	}
@@ -136,7 +150,7 @@ func TestAnswerUsesSpeechAndContext(t *testing.T) {
 func TestAnswerReasksOnMissingInfo(t *testing.T) {
 	h, _ := setup(t)
 	body := post(h, "/voice/answer?m=sell", url.Values{"SpeechResult": {"paddy please"}}, true).Body.String()
-	if !strings.Contains(body, "Please say the price.") || !strings.Contains(body, `action="/voice/answer?m=sell"`) {
+	if !strings.Contains(body, "Please say the price.") || !strings.Contains(body, `action="/voice/answer?m=sell&amp;k=`) {
 		t.Fatalf("should re-ask for the missing price: %s", body)
 	}
 }

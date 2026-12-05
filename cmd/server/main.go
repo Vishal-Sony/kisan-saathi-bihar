@@ -66,7 +66,7 @@ func run(log *slog.Logger) error {
 		PublicURL: cfg.PublicURL, AgentPhone: cfg.AgentPhone, Log: log})
 	opts := web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone, Routes: []web.Registrar{phone}}
 	if cfg.CallBackEnabled() {
-		opts.CallBacker = voice.NewTwilioCaller(cfg.TwilioSID, cfg.TwilioAuthToken, cfg.TwilioNumber, cfg.PublicURL)
+		opts.CallBacker = voice.NewTwilioCaller(cfg.TwilioSID, cfg.TwilioAuthToken, cfg.TwilioNumber, phone.IncomingURL())
 	}
 	srv, err := web.NewServer(opts)
 	if err != nil {

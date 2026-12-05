@@ -22,10 +22,10 @@ type TwilioCaller struct {
 	Client     *http.Client
 }
 
-// NewTwilioCaller returns a caller with a short timeout.
-func NewTwilioCaller(sid, token, from, publicURL string) *TwilioCaller {
+// NewTwilioCaller returns a caller with a short timeout. answerURL is where Twilio fetches the call script.
+func NewTwilioCaller(sid, token, from, answerURL string) *TwilioCaller {
 	return &TwilioCaller{AccountSID: sid, AuthToken: token, From: from,
-		AnswerURL: strings.TrimRight(publicURL, "/") + "/voice/incoming",
+		AnswerURL: answerURL,
 		BaseURL:   "https://api.twilio.com", Client: &http.Client{Timeout: 10 * time.Second}}
 }
 

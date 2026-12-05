@@ -19,7 +19,7 @@ func TestCallBackSendsTwilioRequest(t *testing.T) {
 		w.WriteHeader(http.StatusCreated)
 	}))
 	defer srv.Close()
-	c := NewTwilioCaller("AC1", "tok", "+15550000000", "https://example.test/")
+	c := NewTwilioCaller("AC1", "tok", "+15550000000", "https://example.test/voice/incoming")
 	c.BaseURL = srv.URL
 	if err := c.CallBack(context.Background(), "+919876543210"); err != nil {
 		t.Fatal(err)

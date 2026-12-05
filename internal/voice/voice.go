@@ -28,6 +28,7 @@ type Handler struct {
 	agentPhone string
 	log        *slog.Logger
 	now        func() time.Time
+	key        string // secret added to webhook URLs; see callKey
 }
 
 // Options configures the voice Handler.
@@ -49,6 +50,7 @@ func New(o Options) *Handler {
 	if h.now == nil {
 		h.now = time.Now
 	}
+	h.key = callKey(o.AuthToken)
 	for _, a := range o.Advisors {
 		h.advisors[a.Meta().Name] = a
 	}
@@ -72,7 +74,7 @@ var modulePrompts = map[string]string{
 }
 
 func (h *Handler) incoming(w http.ResponseWriter, _ *http.Request) {
-	writeTwiML(w, ask("/voice/menu", menuPrompt, "sell, seed, fertiliser, pest, agent"), redirect{Method: "POST", URL: "/voice/incoming"})
+	writeTwiML(w, ask(h.withKey("/voice/menu"), menuPrompt, "sell, seed, fertiliser, pest, agent"), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
 }
 
 // intent maps what the caller said to a module, "agent", or "" when unclear.
@@ -102,9 +104,9 @@ func (h *Handler) menu(w http.ResponseWriter, r *http.Request) {
 	case m == "agent":
 		h.toAgent(w)
 	case modulePrompts[m] != "" && h.advisors[m] != nil:
-		writeTwiML(w, ask("/voice/answer?m="+m, modulePrompts[m], ""), redirect{Method: "POST", URL: "/voice/incoming"})
+		writeTwiML(w, ask(h.withKey("/voice/answer?m="+m), modulePrompts[m], ""), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
 	default:
-		writeTwiML(w, sayText("Sorry, I did not understand."), redirect{Method: "POST", URL: "/voice/incoming"})
+		writeTwiML(w, sayText("Sorry, I did not understand."), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
 	}
 }
 
@@ -113,7 +115,7 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 	a, ok := h.advisors[m]
 	speech := strings.TrimSpace(r.PostForm.Get("SpeechResult"))
 	if !ok {
-		writeTwiML(w, redirect{Method: "POST", URL: "/voice/incoming"})
+		writeTwiML(w, redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
 		return
 	}
 	if intent(speech) == "agent" {
@@ -121,7 +123,7 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if speech == "" {
-		writeTwiML(w, ask("/voice/answer?m="+m, modulePrompts[m], ""), redirect{Method: "POST", URL: "/voice/incoming"})
+		writeTwiML(w, ask(h.withKey("/voice/answer?m="+m), modulePrompts[m], ""), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
 		return
 	}
 	c := understand(r.Context(), h.ai, m, speech, h.districtNames(), h.symptomIDs())
@@ -130,13 +132,13 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 	var inErr *advisor.InputError
 	switch {
 	case errors.As(err, &inErr):
-		writeTwiML(w, ask("/voice/answer?m="+m, "Sorry, I missed something. "+inErr.Msg+" "+modulePrompts[m], ""))
+		writeTwiML(w, ask(h.withKey("/voice/answer?m="+m), "Sorry, I missed something. "+inErr.Msg+" "+modulePrompts[m], ""))
 	case err != nil:
 		h.log.Error("voice advisor failed", "module", m, "err", err)
 		writeTwiML(w, sayText("Sorry, something went wrong. Connecting you to a person."), dial{Number: h.agentPhone})
 	default:
 		writeTwiML(w, sayText(note+v.Speech),
-			ask("/voice/after", "Say AGENT to talk to a person, MENU for another question, or hang up.", "agent, menu"),
+			ask(h.withKey("/voice/after"), "Say AGENT to talk to a person, MENU for another question, or hang up.", "agent, menu"),
 			sayText("Thank you for calling Kisan Saathi."), hangup{})
 	}
 }
@@ -147,7 +149,7 @@ func (h *Handler) after(w http.ResponseWriter, r *http.Request) {
 	case intent(speech) == "agent":
 		h.toAgent(w)
 	case strings.Contains(speech, "menu") || intent(speech) != "":
-		writeTwiML(w, redirect{Method: "POST", URL: "/voice/incoming"})
+		writeTwiML(w, redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
 	default:
 		writeTwiML(w, sayText("Thank you for calling Kisan Saathi."), hangup{})
 	}
@@ -187,3 +189,6 @@ func (h *Handler) symptomIDs() []string {
 	}
 	return out
 }
+
+// IncomingURL is the webhook to give Twilio when placing a call: public URL plus the call key.
+func (h *Handler) IncomingURL() string { return h.publicURL + h.withKey("/voice/incoming") }

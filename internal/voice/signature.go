@@ -3,7 +3,9 @@ package voice
 import (
 	"crypto/hmac"
 	"crypto/sha1"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"net/http"
 	"net/url"
 	"sort"
@@ -35,16 +37,46 @@ func validSignature(token, fullURL string, form url.Values, signature string) bo
 	return hmac.Equal([]byte(expected), []byte(signature))
 }
 
-// requireTwilio rejects any request that Twilio did not sign.
+// callKey derives a secret from the auth token. We put it in every webhook URL we give
+// Twilio, so calls are verified even when the signature header does not arrive
+// (observed on Render with a trial account).
+func callKey(token string) string {
+	if token == "" {
+		return ""
+	}
+	mac := hmac.New(sha256.New, []byte(token))
+	mac.Write([]byte("kisan-saathi-voice-webhook"))
+	return hex.EncodeToString(mac.Sum(nil))[:32]
+}
+
+// withKey appends the call key to a webhook path.
+func (h *Handler) withKey(path string) string {
+	sep := "?"
+	if strings.Contains(path, "?") {
+		sep = "&"
+	}
+	return path + sep + "k=" + h.key
+}
+
+// fromTwilio accepts a valid Twilio signature, or the secret call key we issued.
+func (h *Handler) fromTwilio(r *http.Request) bool {
+	if validSignature(h.authToken, h.publicURL+r.URL.RequestURI(), r.PostForm, r.Header.Get("X-Twilio-Signature")) {
+		return true
+	}
+	k := r.URL.Query().Get("k")
+	return h.key != "" && k != "" && hmac.Equal([]byte(k), []byte(h.key))
+}
+
+// requireTwilio rejects any request that did not come from Twilio.
 func (h *Handler) requireTwilio(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := r.ParseForm(); err != nil {
 			http.Error(w, "bad request", http.StatusBadRequest)
 			return
 		}
-		if !validSignature(h.authToken, h.publicURL+r.URL.RequestURI(), r.PostForm, r.Header.Get("X-Twilio-Signature")) {
+		if !h.fromTwilio(r) {
 			h.log.Warn("rejected voice request: bad or missing Twilio signature",
-				"checked_url", h.publicURL+r.URL.RequestURI(), "has_signature", r.Header.Get("X-Twilio-Signature") != "",
+				"checked_url", h.publicURL+r.URL.Path, "has_signature", r.Header.Get("X-Twilio-Signature") != "",
 				"token_set", h.authToken != "")
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
