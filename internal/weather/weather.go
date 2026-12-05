@@ -31,8 +31,16 @@ type OpenMeteo struct {
 	Client  *http.Client
 	TTL     time.Duration
 
-	mu    sync.Mutex
-	cache map[string]cached
+	mu       sync.Mutex
+	cache    map[string]cached
+	inflight map[string]*call // one upstream request per location at a time
+}
+
+// call is a fetch in progress that concurrent callers wait on instead of repeating.
+type call struct {
+	done chan struct{}
+	f    Forecast
+	err  error
 }
 
 type cached struct {
@@ -50,6 +58,15 @@ func NewOpenMeteo() *OpenMeteo {
 	}
 }
 
+func (o *OpenMeteo) init() {
+	if o.cache == nil {
+		o.cache = map[string]cached{}
+	}
+	if o.inflight == nil {
+		o.inflight = map[string]*call{}
+	}
+}
+
 type apiResponse struct {
 	Current struct {
 		Temp     float64 `json:"temperature_2m"`
@@ -60,16 +77,42 @@ type apiResponse struct {
 	} `json:"daily"`
 }
 
-// Forecast returns cached weather if fresh, otherwise fetches it.
+// Forecast returns cached weather if fresh. Otherwise one caller fetches it and
+// any concurrent callers for the same location wait for that result.
 func (o *OpenMeteo) Forecast(ctx context.Context, lat, lon float64) (Forecast, error) {
 	key := strconv.FormatFloat(lat, 'f', 2, 64) + "," + strconv.FormatFloat(lon, 'f', 2, 64)
 	o.mu.Lock()
+	o.init()
 	if c, ok := o.cache[key]; ok && time.Now().Before(c.exp) {
 		o.mu.Unlock()
 		return c.f, nil
 	}
+	if c, ok := o.inflight[key]; ok {
+		o.mu.Unlock()
+		select {
+		case <-c.done:
+			return c.f, c.err
+		case <-ctx.Done():
+			return Forecast{}, ctx.Err()
+		}
+	}
+	c := &call{done: make(chan struct{})}
+	o.inflight[key] = c
 	o.mu.Unlock()
 
+	c.f, c.err = o.fetch(ctx, lat, lon)
+	o.mu.Lock()
+	delete(o.inflight, key)
+	if c.err == nil {
+		o.cache[key] = cached{f: c.f, exp: time.Now().Add(o.TTL)}
+	}
+	o.mu.Unlock()
+	close(c.done)
+	return c.f, c.err
+}
+
+// fetch calls the Open-Meteo API once.
+func (o *OpenMeteo) fetch(ctx context.Context, lat, lon float64) (Forecast, error) {
 	q := url.Values{
 		"latitude": {strconv.FormatFloat(lat, 'f', 4, 64)}, "longitude": {strconv.FormatFloat(lon, 'f', 4, 64)},
 		"current": {"temperature_2m,relative_humidity_2m"}, "daily": {"precipitation_sum"},
@@ -95,8 +138,5 @@ func (o *OpenMeteo) Forecast(ctx context.Context, lat, lon float64) (Forecast, e
 	for _, mm := range r.Daily.Rain {
 		f.Rain3DaysMM += mm
 	}
-	o.mu.Lock()
-	o.cache[key] = cached{f: f, exp: time.Now().Add(o.TTL)}
-	o.mu.Unlock()
 	return f, nil
 }

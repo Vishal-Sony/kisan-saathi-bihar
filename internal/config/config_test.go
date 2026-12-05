@@ -13,6 +13,13 @@ func TestLoadTrimsAndDefaults(t *testing.T) {
 	if c.TwilioAuthToken != "secret" || c.PublicURL != "https://example.test" || c.Port != "8080" || c.GeminiModel != DefaultModel {
 		t.Fatalf("got %+v", c)
 	}
+	if !c.VoiceKeyFallback {
+		t.Fatal("key fallback is on by default")
+	}
+	t.Setenv("VOICE_KEY_FALLBACK", "false")
+	if Load().VoiceKeyFallback {
+		t.Fatal("VOICE_KEY_FALLBACK=false turns it off")
+	}
 	if c.CallBackEnabled() {
 		t.Fatal("call-back needs SID and number too")
 	}

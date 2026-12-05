@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -51,5 +52,34 @@ func TestForecastErrors(t *testing.T) {
 				t.Fatal("want error")
 			}
 		})
+	}
+}
+
+func TestConcurrentRequestsShareOneFetch(t *testing.T) {
+	var calls atomic.Int32
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		<-release
+		_, _ = w.Write([]byte(`{"current":{"relative_humidity_2m":70},"daily":{"precipitation_sum":[1]}}`))
+	}))
+	defer srv.Close()
+	o := NewOpenMeteo()
+	o.BaseURL = srv.URL
+	var wg sync.WaitGroup
+	for i := 0; i < 5; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if f, err := o.Forecast(context.Background(), 25.6, 85.1); err != nil || f.HumidityPct != 70 {
+				t.Errorf("got %+v err %v", f, err)
+			}
+		}()
+	}
+	time.Sleep(50 * time.Millisecond) // let all five callers arrive while the first fetch is in flight
+	close(release)
+	wg.Wait()
+	if calls.Load() != 1 {
+		t.Fatalf("want 1 upstream call for 5 concurrent callers, got %d", calls.Load())
 	}
 }

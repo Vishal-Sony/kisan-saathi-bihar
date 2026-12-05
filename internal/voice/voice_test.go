@@ -76,7 +76,7 @@ func setup(t *testing.T) (http.Handler, *stubAdvisor) {
 	}
 	stub := &stubAdvisor{}
 	h := New(Options{Advisors: []advisor.Advisor{stub}, Store: st, AuthToken: token, PublicURL: public,
-		AgentPhone: "+911234567890", Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		AgentPhone: "+911234567890", Log: slog.New(slog.NewTextHandler(io.Discard, nil)), KeyFallback: true,
 		Now: func() time.Time { return time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC) }})
 	mux := http.NewServeMux()
 	h.Register(mux)
@@ -112,6 +112,31 @@ func TestCallKey(t *testing.T) {
 	}
 	if callKey("") != "" {
 		t.Fatal("no token, no key")
+	}
+}
+
+func TestKeyCannotOverrideBadSignature(t *testing.T) {
+	h, _ := setup(t)
+	req := httptest.NewRequest("POST", "/voice/incoming?k="+callKey(token), strings.NewReader("CallSid=x"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("X-Twilio-Signature", "forged")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("a bad signature must be rejected even with the key, got %d", rec.Code)
+	}
+}
+
+func TestKeyFallbackCanBeDisabled(t *testing.T) {
+	st, _ := store.Load()
+	h := New(Options{Store: st, AuthToken: token, PublicURL: public, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	mux := http.NewServeMux()
+	h.Register(mux)
+	if rec := post(mux, "/voice/incoming?k="+callKey(token), url.Values{"CallSid": {"x"}}, false); rec.Code != http.StatusForbidden {
+		t.Fatalf("with fallback off, only signatures are accepted; got %d", rec.Code)
+	}
+	if rec := post(mux, "/voice/incoming", url.Values{"CallSid": {"x"}}, true); rec.Code != 200 {
+		t.Fatalf("signed request: %d", rec.Code)
 	}
 }
 

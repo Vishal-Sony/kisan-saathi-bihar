@@ -97,7 +97,7 @@ Twilio → POST /voice/incoming     "Say SELL, SEED or FERTILISER, PEST, or AGEN
                                   → same advisor.Handle as the web → <Say> verdict
        → POST /voice/after        AGENT → <Dial>, MENU → restart, else goodbye
 ```
-- **Verification:** a request is accepted only with a valid `X-Twilio-Signature` (HMAC-SHA1 over the public URL and sorted parameters, tested against Twilio's published example) **or** a secret key derived from the auth token. The key is embedded in every absolute webhook URL we hand to Twilio.
+- **Verification:** if a request carries `X-Twilio-Signature`, the signature must be valid (HMAC-SHA1 over the public URL and sorted parameters, tested against Twilio's published example). A wrong signature is rejected even when the key is present. On Render, Twilio's requests were observed to arrive with no signature header. For those requests only, a secret key derived from the auth token (HMAC-SHA256) is accepted. The key is embedded in every absolute webhook URL we hand to Twilio, compared in constant time, rotates with the auth token, and can be disabled with `VOICE_KEY_FALLBACK=false`.
 - **Timing:** the speech extraction timeout (5 s) plus the AI refine timeout (6 s) stays inside Twilio's webhook limit.
 - **Safe output:** TwiML is built with `encoding/xml`, so caller or model text is always escaped.
 - **Call-back:** `voice.TwilioCaller` places the outbound call. The web layer validates Indian mobile numbers and rate-limits per number and per visitor.
@@ -124,7 +124,8 @@ Twilio → POST /voice/incoming     "Say SELL, SEED or FERTILISER, PEST, or AGEN
   - Secrets from the environment only, and a distroless non-root container
 - **Efficiency:**
   - Templates and data are parsed once, with one shared Gemini client
-  - Weather cache, and no AI call on page load
+  - Weather is cached for an hour, and concurrent requests for the same district share one upstream call
+  - No AI call on page load; form submissions are rate-limited per visitor
   - Server read/write/idle timeouts
   - A static 30 MB image
 - **Testing:**

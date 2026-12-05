@@ -58,13 +58,15 @@ func (h *Handler) withKey(path string) string {
 	return h.publicURL + path + sep + "k=" + h.key
 }
 
-// fromTwilio accepts a valid Twilio signature, or the secret call key we issued.
+// fromTwilio verifies the request. A signature, when present, must be valid: the
+// key can never override a bad signature. Only when no signature arrives at all
+// (seen behind Render's proxy) is the secret call key accepted, if enabled.
 func (h *Handler) fromTwilio(r *http.Request) bool {
-	if validSignature(h.authToken, h.publicURL+r.URL.RequestURI(), r.PostForm, r.Header.Get("X-Twilio-Signature")) {
-		return true
+	if sig := r.Header.Get("X-Twilio-Signature"); sig != "" {
+		return validSignature(h.authToken, h.publicURL+r.URL.RequestURI(), r.PostForm, sig)
 	}
 	k := r.URL.Query().Get("k")
-	return h.key != "" && k != "" && hmac.Equal([]byte(k), []byte(h.key))
+	return h.keyFallback && h.key != "" && k != "" && hmac.Equal([]byte(k), []byte(h.key))
 }
 
 // requireTwilio rejects any request that did not come from Twilio.

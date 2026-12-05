@@ -20,17 +20,18 @@ const defaultDistrict = "Patna"
 
 // Handler serves the Twilio voice webhooks.
 type Handler struct {
-	advisors   map[string]advisor.Advisor
-	store      *store.Store
-	ai         ai.Client
-	authToken  string
-	publicURL  string
-	agentPhone string
-	log        *slog.Logger
-	now        func() time.Time
-	key        string   // secret added to webhook URLs; see callKey
-	districts  []string // district names, for speech understanding
-	symptoms   []string // symptom ids, for speech understanding
+	advisors    map[string]advisor.Advisor
+	store       *store.Store
+	ai          ai.Client
+	authToken   string
+	publicURL   string
+	agentPhone  string
+	log         *slog.Logger
+	now         func() time.Time
+	key         string   // secret added to webhook URLs; see callKey
+	keyFallback bool     // accept the key when Twilio sends no signature
+	districts   []string // district names, for speech understanding
+	symptoms    []string // symptom ids, for speech understanding
 }
 
 // Options configures the voice Handler.
@@ -43,6 +44,8 @@ type Options struct {
 	AgentPhone string
 	Log        *slog.Logger
 	Now        func() time.Time
+	// KeyFallback accepts the secret call key when a request carries no Twilio signature.
+	KeyFallback bool
 }
 
 // New creates the voice handler.
@@ -52,7 +55,7 @@ func New(o Options) *Handler {
 	if h.now == nil {
 		h.now = time.Now
 	}
-	h.key = callKey(o.AuthToken)
+	h.key, h.keyFallback = callKey(o.AuthToken), o.KeyFallback
 	for _, a := range o.Advisors {
 		h.advisors[a.Meta().Name] = a
 	}

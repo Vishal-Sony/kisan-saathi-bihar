@@ -19,6 +19,9 @@ type Config struct {
 	TwilioAuthToken string
 	TwilioSID       string
 	TwilioNumber    string
+	// VoiceKeyFallback accepts the secret call key when Twilio's signature header is missing.
+	// Needed on Render, where the header was observed not to arrive. Default on.
+	VoiceKeyFallback bool
 }
 
 // CallBackEnabled reports whether outbound call-backs can be placed.
@@ -30,14 +33,15 @@ func (c Config) CallBackEnabled() bool {
 // because a stray space in a pasted secret silently breaks signature checks.
 func Load() Config {
 	return Config{
-		Port:            env("PORT", "8080"),
-		GeminiAPIKey:    env("GEMINI_API_KEY", ""),
-		GeminiModel:     env("GEMINI_MODEL", DefaultModel),
-		PublicURL:       strings.TrimRight(env("PUBLIC_URL", ""), "/"),
-		AgentPhone:      env("AGENT_PHONE", "+910000000000"),
-		TwilioAuthToken: env("TWILIO_AUTH_TOKEN", ""),
-		TwilioSID:       env("TWILIO_ACCOUNT_SID", ""),
-		TwilioNumber:    env("TWILIO_NUMBER", ""),
+		Port:             env("PORT", "8080"),
+		GeminiAPIKey:     env("GEMINI_API_KEY", ""),
+		GeminiModel:      env("GEMINI_MODEL", DefaultModel),
+		PublicURL:        strings.TrimRight(env("PUBLIC_URL", ""), "/"),
+		AgentPhone:       env("AGENT_PHONE", "+910000000000"),
+		TwilioAuthToken:  env("TWILIO_AUTH_TOKEN", ""),
+		TwilioSID:        env("TWILIO_ACCOUNT_SID", ""),
+		TwilioNumber:     env("TWILIO_NUMBER", ""),
+		VoiceKeyFallback: env("VOICE_KEY_FALLBACK", "true") != "false",
 	}
 }
 
