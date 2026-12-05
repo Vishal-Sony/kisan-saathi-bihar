@@ -167,3 +167,16 @@ func TestOfflineAssets(t *testing.T) {
 		t.Fatalf("service worker: %d %s", rec.Code, rec.Header().Get("Content-Type"))
 	}
 }
+
+// Asset links carry a content hash so browsers never mix old CSS with new HTML after a deploy.
+func TestAssetsAreVersioned(t *testing.T) {
+	body := do(newTestServer(t), "GET", "/", "").Body.String()
+	for _, a := range []string{"tokens.css", "app.css", "app.js", "favicon.svg"} {
+		if !strings.Contains(body, "/static/"+a+"?v="+assetVersion) {
+			t.Errorf("%s is not versioned", a)
+		}
+	}
+	if len(assetVersion) != 12 {
+		t.Fatalf("version %q", assetVersion)
+	}
+}

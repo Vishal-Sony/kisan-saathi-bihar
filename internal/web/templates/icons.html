@@ -1,6 +1,6 @@
 {{/* One distinct icon per meaning. 24x24 stroke icons using currentColor. */}}
-{{define "svg-open"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{end}}
-{{define "icon-mark"}}<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#f4f1e8"/><path d="M32 52V30" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M32 36c-9 0-15-6-15-15 9 0 15 6 15 15zM32 30c0-9 6-15 15-15 0 9-6 15-15 15z" fill="#0e3b2e"/></svg>{{end}}
+{{define "svg-open"}}<svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{end}}
+{{define "icon-mark"}}<svg class="mark" width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#f4f1e8"/><path d="M32 52V30" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M32 36c-9 0-15-6-15-15 9 0 15 6 15 15zM32 30c0-9 6-15 15-15 0 9-6 15-15 15z" fill="#0e3b2e"/></svg>{{end}}
 {{define "icon-dashboard"}}{{template "svg-open"}}<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>{{end}}
 {{define "icon-inputs"}}{{template "svg-open"}}<path d="M6 7h12l1 13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M9 14l2 2 4-4"/></svg>{{end}}
 {{define "icon-pests"}}{{template "svg-open"}}<path d="M12 21v-8"/><path d="M12 15c-4 0-6-3-6-7 4 0 6 3 6 7z"/><circle cx="17" cy="15" r="2.5"/><path d="M17 12.5V11M19.5 14l1.5-1M19.5 16.5l1.5 1M14.5 14l-1-1"/></svg>{{end}}
@@ -15,7 +15,7 @@
 {{define "icon-chart"}}{{template "svg-open"}}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{{end}}
 {{define "icon-shield"}}{{template "svg-open"}}<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>{{end}}
 {{define "icon-arrow"}}{{template "svg-open"}}<path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
-{{define "icon-sprout"}}<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 110V58"/><path d="M60 70c-18 0-30-12-30-30 18 0 30 12 30 30zM60 58c0-18 12-30 30-30 0 18-12 30-30 30z"/><path d="M20 110h80"/><circle cx="96" cy="22" r="10"/></svg>{{end}}
+{{define "icon-sprout"}}<svg width="180" height="180" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 110V58"/><path d="M60 70c-18 0-30-12-30-30 18 0 30 12 30 30zM60 58c0-18 12-30 30-30 0 18-12 30-30 30z"/><path d="M20 110h80"/><circle cx="96" cy="22" r="10"/></svg>{{end}}
 {{define "stage-icon"}}{{if eq . "inputs"}}{{template "icon-inputs"}}{{else if eq . "pests"}}{{template "icon-pests"}}{{else}}{{template "icon-sell"}}{{end}}{{end}}
 {{define "chart"}}<div class="bars" role="img" aria-label="{{.Title}}">{{range .Bars}}<div class="bar-row{{if .Highlight}} bar-me{{end}}"><span class="bar-label">{{.Label}}</span><span class="bar-value">{{.Display}}</span><svg class="bar-track" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-fill" width="{{.Width}}" height="10"/></svg></div>{{end}}</div>{{end}}
 {{define "tiles"}}

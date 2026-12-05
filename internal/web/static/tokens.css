@@ -2,7 +2,7 @@
    Every other stylesheet uses these variables; no raw values elsewhere. */
 @font-face {
   font-family: "Patrick Hand";
-  src: url("/static/fonts/patrick-hand.woff2") format("woff2");
+  src: url("fonts/patrick-hand.woff2") format("woff2"); /* relative to this file, so it inherits the version query */
   font-display: swap; /* text shows immediately in the system font on slow networks */
 }
 :root {

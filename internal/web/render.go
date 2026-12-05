@@ -2,7 +2,9 @@ package web
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -29,7 +31,23 @@ type page struct {
 	Body       any
 }
 
+// assetVersion is a short hash of every embedded static file. It changes on every deploy that
+// changes an asset, so cached old CSS or JS can never be mixed with new HTML.
+var assetVersion = func() string {
+	h := sha256.New()
+	_ = fs.WalkDir(staticFS, "static", func(path string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			b, _ := staticFS.ReadFile(path) // embedded files are always readable
+			h.Write([]byte(path))
+			h.Write(b)
+		}
+		return nil
+	})
+	return hex.EncodeToString(h.Sum(nil))[:12]
+}()
+
 var funcs = template.FuncMap{
+	"asset": func(path string) string { return "/static/" + path + "?v=" + assetVersion },
 	"levelText": func(l advisor.Level) string {
 		switch l {
 		case advisor.Good:

@@ -1,6 +1,6 @@
 // Service worker: keeps the app usable when the network drops in the field.
 // Pages: network first, cached copy if offline. Static files: cache first.
-const CACHE = "ks-v4";
+const CACHE = "ks-v5";
 const SHELL = ["/", "/sell", "/inputs", "/pests", "/profile", "/static/tokens.css", "/static/app.css", "/static/app.js",
   "/static/fonts/patrick-hand.woff2", "/static/favicon.svg", "/offline-rules.json"];
 
@@ -17,7 +17,10 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.url.includes("/static/")) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    })));
     return;
   }
   e.respondWith(
