@@ -130,8 +130,23 @@
   const rec = new SR();
   rec.lang = "en-IN";
   rec.interimResults = false;
+  rec.continuous = false;
   rec.onresult = (e) => { input.value = e.results[0][0].transcript; form.requestSubmit(); };
   rec.onend = () => mic.classList.remove("listening");
+  // Explain failures instead of stopping silently. Some browsers (e.g. Brave) ship the
+  // API but block the speech service, which fails at once with a "network" error.
+  const reasons = {
+    "not-allowed": "Please allow microphone access for this site, then tap the microphone again.",
+    "service-not-allowed": "Voice input is turned off in this browser. Please type, or open the app in Chrome.",
+    "network": "Voice input is not available in this browser. Please type your question, or open the app in Chrome.",
+    "no-speech": "I did not hear anything. Tap the microphone and speak after it turns red.",
+    "audio-capture": "No microphone found. Please type your question.",
+  };
+  rec.onerror = (e) => {
+    mic.classList.remove("listening");
+    if (e.error === "aborted") return;
+    add("bot", (li) => li.appendChild(para(reasons[e.error] || "Voice input did not work. Please type your question.")));
+  };
   mic.addEventListener("click", () => {
     if (mic.classList.contains("listening")) { rec.stop(); return; }
     mic.classList.add("listening");
