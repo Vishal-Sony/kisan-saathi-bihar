@@ -41,7 +41,12 @@ main { padding: var(--space-2) var(--space-2) 6.5rem; max-width: var(--content-m
 }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0.3rem 0; color: var(--ink-soft); font-size: 0.75rem; text-decoration: none; border-radius: 10px; }
 .tab[aria-current="page"] { color: var(--field); font-weight: 700; background: var(--leaf-soft); }
-.footer-note { color: var(--ink-soft); font-size: var(--text-sm); margin-top: var(--space-4); }
+.footer-note { color: var(--ink-soft); font-size: 0.8rem; margin: var(--space-4) 0 0; text-align: right; }
+@media (min-width: 60rem) {
+  /* Small disclaimer pinned to the bottom-right corner on large screens. */
+  .footer-note { position: fixed; right: var(--space-2); bottom: var(--space-1); margin: 0; max-width: 22rem; padding: 0.3rem 0.6rem;
+    border-radius: 8px; background: rgba(244, 242, 234, 0.92); z-index: 10; }
+}
 
 @media (min-width: 60rem) {
   .shell { display: grid; grid-template-columns: var(--sidebar) 1fr; }

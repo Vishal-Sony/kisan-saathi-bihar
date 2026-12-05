@@ -6,6 +6,10 @@
 
 Every season, a farmer in Bihar makes hundreds of decisions with incomplete information: what to buy, what's wrong with the crop, who to sell to, and at what price. Kisan Saathi is an AI assistant that gives the farmer the **fair reference point** for each decision, works it out from **their own context**, and turns it into a short plan they can act on today. It runs on basic smartphones and patchy internet, reads its advice aloud, calls farmers who have no data or balance, and connects to a human whenever they ask.
 
+## Two ways to use it: Lite and Pro
+- **Ask Saathi (home page, `/`) is the main app, built for easy use.** It has two big buttons, *Call me for free* and *Talk to a person*, and one chat box that takes text or voice. A farmer never needs to find a menu: they say what they need, and the assistant runs the right check, remembers their farm and explains the answer.
+- **The dashboard (`/dashboard`) is the detailed view** for farmers, family members or helpers who want everything at once: charts, the PACS calendar, pest risk, input needs and history. Trading apps such as Binance do the same with a simple *Lite* mode and a full *Pro* mode. Both views run on the same rules, data and AI.
+
 ## Chosen Vertical
 **AgriTech Bihar: Empowering Farmers Through Technology.**
 
@@ -73,6 +77,7 @@ Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **The farmer knows their district and crop.** On calls, if the district is missed, we use Patna and say so.
 - **The project is in English** as the brief requires; read-aloud uses an Indian English voice. Hindi and Bhojpuri are next.
 - **History storage:** history is stored server-side per anonymous farmer ID (a random cookie, with no name or phone number), in a bounded JSON-lines file (`HISTORY_FILE`). Render's free disk is ephemeral, so history lasts until the next deploy there. Production would put the same `history.Store` interface on Postgres.
+- **Voice input in the chat** uses the browser's built-in speech recognition (Chrome, Edge, Android). Browsers that block it, such as Brave, Safari and Firefox, show a clear message, and typing always works. Server-side transcription with Gemini is the next step, so voice works everywhere.
 - **Telephony demo limits:** Twilio trial numbers can only call verified numbers. Production would use an Indian toll-free or missed-call number.
 
 ## Run locally
