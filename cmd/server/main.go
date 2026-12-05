@@ -89,7 +89,7 @@ func newHandler(cfg config.Config, st *store.Store, advisors []advisor.Advisor, 
 	phone := voice.New(voice.Options{Advisors: advisors, Store: st, AI: refiner.Client, AuthToken: cfg.TwilioAuthToken,
 		PublicURL: cfg.PublicURL, AgentPhone: cfg.AgentPhone, Log: log, KeyFallback: cfg.VoiceKeyFallback})
 	opts := web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone, Routes: []web.Registrar{phone},
-		History: hist, Weather: wx}
+		History: hist, Weather: wx, AI: refiner.Client}
 	if cfg.CallBackEnabled() {
 		opts.CallBacker = voice.NewTwilioCaller(cfg.TwilioSID, cfg.TwilioAuthToken, cfg.TwilioNumber, phone.IncomingURL())
 	}

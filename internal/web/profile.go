@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
 )
@@ -83,11 +82,7 @@ func (s *Server) handleProfileSave(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, http.StatusBadRequest, "profile", "About your farm", body)
 		return
 	}
-	val := url.Values{"district": {p.District}, "crop": {p.Crop}, "acres": {strconv.FormatFloat(p.Acres, 'f', -1, 64)}}
-	http.SetCookie(w, &http.Cookie{
-		Name: profileCookie, Value: val.Encode(), Path: "/", MaxAge: int((365 * 24 * time.Hour).Seconds()),
-		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: isHTTPS(r),
-	})
+	s.saveProfile(w, r, p)
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
@@ -102,3 +97,5 @@ func safeNext(next string) string {
 func isHTTPS(r *http.Request) bool {
 	return r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
 }
+
+func urlEscape(v string) string { return url.QueryEscape(v) }

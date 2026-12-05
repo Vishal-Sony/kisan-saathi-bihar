@@ -41,7 +41,7 @@ func dashServer(t *testing.T) (http.Handler, *history.FileStore) {
 
 func TestWelcomeWithoutProfile(t *testing.T) {
 	h, _ := dashServer(t)
-	body := do(h, "GET", "/", "").Body.String()
+	body := do(h, "GET", "/dashboard", "").Body.String()
 	if !strings.Contains(body, "A fair deal at every stage") || strings.Contains(body, "Money protected") {
 		t.Fatal("first visit shows the welcome page, not the dashboard")
 	}
@@ -61,7 +61,7 @@ func TestDashboardUsesContextAndHistory(t *testing.T) {
 	if id == nil {
 		t.Fatal("first check must create the anonymous farmer id")
 	}
-	body := do(h, "GET", "/", "", ck, id).Body.String()
+	body := do(h, "GET", "/dashboard", "", ck, id).Body.String()
 	for _, want := range []string{"Paddy (rice) farm in Gaya", "₹8,380", "Yes, now", "m-open m-now", "90%", "pill-high", "Urea (45 kg bag)", "PACS buys at MSP now"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("dashboard missing %q", want)

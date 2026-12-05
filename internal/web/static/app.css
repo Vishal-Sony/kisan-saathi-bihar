@@ -26,7 +26,7 @@ p { margin: 0 0 var(--space-1); }
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-1);
   padding: 0.6rem var(--space-2); background: var(--field); color: var(--field-ink);
 }
-.brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--field-ink); text-decoration: none; font-family: var(--font-hand); font-size: 1.5rem; line-height: 1; }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; color: var(--field-ink); text-decoration: none; font-family: var(--font-hand); font-size: 1.5rem; line-height: 1; }
 .brand .mark { width: 32px; height: 32px; }
 .topbar .spacer { flex: 1; }
 .chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: rgba(255,255,255,0.12); color: var(--field-ink); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; }
@@ -232,3 +232,48 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- simple home: two big buttons and a chat ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.simple { max-width: 48rem; margin: 0 auto; }
+.simple-title { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); }
+.big-actions { display: grid; gap: var(--space-2); grid-template-columns: 1fr; margin: var(--space-3) 0; }
+@media (min-width: 40rem) { .big-actions { grid-template-columns: 1fr 1fr; } }
+.big-btn {
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius);
+  text-decoration: none; box-shadow: var(--shadow); border: 2px solid transparent; transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.big-btn .icon { width: 40px; height: 40px; }
+.big-btn strong { display: block; font-family: var(--font-hand); font-size: var(--text-xl); font-weight: 400; line-height: 1.1; }
+.big-btn small { display: block; font-size: var(--text-sm); opacity: 0.85; }
+.big-call { background: var(--sun); color: var(--ink); }
+.big-person { background: var(--field); color: var(--field-ink); }
+.big-btn:hover { box-shadow: var(--shadow-hover); border-color: var(--ink); }
+.big-btn:hover .icon { animation: wiggle 500ms var(--ease); }
+.chat { display: grid; gap: var(--space-2); padding: var(--space-2); }
+.chat-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; max-height: 55vh; overflow-y: auto; }
+.bubble { max-width: 88%; padding: 0.75rem 1rem; border-radius: 16px; animation: rise 320ms var(--ease) both; }
+.bubble p { margin: 0; }
+.bubble .steps { margin-top: 0.6rem; }
+.bubble .btn { margin-top: 0.6rem; }
+.bot { background: var(--card-soft); border: 1px solid var(--line); border-bottom-left-radius: 4px; justify-self: start; }
+.bot-bad { border-left: 5px solid var(--bad); }
+.bot-warn { border-left: 5px solid var(--warn); }
+.bot-good { border-left: 5px solid var(--good); }
+.me { background: var(--field); color: var(--field-ink); border-bottom-right-radius: 4px; justify-self: end; }
+.chat-saved { margin-top: 0.6rem !important; color: var(--good); }
+.typing { display: inline-flex; gap: 4px; }
+.typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); animation: blink 1s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; } .typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.chat-form { display: flex; gap: 0.5rem; align-items: center; }
+.chat-form input { flex: 1; min-width: 0; }
+.mic-btn {
+  display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); flex: none; border-radius: var(--radius-sm);
+  border: 2px solid var(--line); background: var(--card); color: var(--field); cursor: pointer; transition: border-color var(--fast), background-color var(--fast);
+}
+.mic-btn:hover { border-color: var(--field); }
+.mic-btn.listening { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.mic-btn.listening .icon { animation: blink 1s infinite; }
+.send-btn { width: var(--tap); padding: 0; flex: none; }
+.chat-note { margin: 0; }

@@ -31,9 +31,14 @@ The goals from the brief are **cheaper** (no overpaying for inputs, no needless 
 
 **3. Always an answer.** If Gemini is slow (6 s timeout), down, or returns bad JSON, the farmer gets the rule-based verdict. If the weather service is down, pest advice still works. With no network at all, the cached app estimates SellSmart on the phone itself.
 
-**4. A dashboard and a memory.** The home screen is a dashboard for the farmer's own context: money protected so far, a chart comparing the government MSP with the typical trader price, a calendar of when the PACS buys their crop, today's pest risk from live district weather, and how many bags of urea and DAP their acres need at the legal price. Every check is saved to the farmer's **history** on the server, together with the money the advice protected, and the history page charts it.
+**4. One simple page first.** The home page is deliberately simple: two big buttons (*Call me for free* and *Talk to a person*) and a chat box that takes text or the microphone. The chat uses the **same language understanding as the phone line** (`internal/nlu`):
+- "Sell 20 quintals paddy in Gaya, trader offers 1950" runs the real SellSmart advisor, saves the check to history, and remembers *Gaya, paddy* as the farmer's profile.
+- General questions ("when does PACS buy wheat?") are answered by Gemini **only from our reference data**. Without AI, the chat explains what it can do.
+- The detailed **dashboard** is one tap away.
 
-**5. People and phones, not just screens.** Every heading, step and fact has its own *read aloud* button. It shows on hover on desktop and is always visible on phones, and it uses the phone's own speech engine, so it works offline. Every page also offers *Free call* and *Talk to a person*. On the phone channel they speak freely (Gemini turns speech into form fields, with a keyword fallback), hear the same advice as the web app, and say "agent" at any point to reach a human.
+**5. A dashboard and a memory.** The home screen is a dashboard for the farmer's own context: money protected so far, a chart comparing the government MSP with the typical trader price, a calendar of when the PACS buys their crop, today's pest risk from live district weather, and how many bags of urea and DAP their acres need at the legal price. Every check is saved to the farmer's **history** on the server, together with the money the advice protected, and the history page charts it.
+
+**6. People and phones, not just screens.** Every heading, step and fact has its own *read aloud* button. It shows on hover on desktop and is always visible on phones, and it uses the phone's own speech engine, so it works offline. Every page also offers *Free call* and *Talk to a person*. On the phone channel they speak freely (Gemini turns speech into form fields, with a keyword fallback), hear the same advice as the web app, and say "agent" at any point to reach a human.
 
 ## How It Works
 ```

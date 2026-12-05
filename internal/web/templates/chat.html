@@ -1,0 +1,32 @@
+{{define "content"}}
+<section class="simple">
+  <h1 class="simple-title">Namaste! How can I help?</h1>
+  <p class="lead">Ask anything about buying seeds and fertiliser, crop problems, or selling your harvest. Type or tap the microphone.</p>
+  <div class="big-actions">
+    <a class="big-btn big-call" href="/callback">{{template "icon-callback"}}<span><strong>Call me for free</strong><small>We call you. No balance needed.</small></span></a>
+    <a class="big-btn big-person" href="tel:{{.AgentPhone}}">{{template "icon-agent"}}<span><strong>Talk to a person</strong><small>A helper answers your call.</small></span></a>
+  </div>
+
+  <section class="card chat" aria-label="Chat with Kisan Saathi">
+    <ol class="chat-log" id="chat-log" aria-live="polite">
+      <li class="bubble bot"><p>{{with .Profile}}Your farm: {{.District}} · {{.CropName}}. {{end}}Tell me what you need. For example: "Sell 20 quintals paddy, trader offers 1950".</p></li>
+      {{with .Body}}
+      <li class="bubble me"><p>{{.Question}}</p></li>
+      <li class="bubble bot{{with .Level}} bot-{{.}}{{end}}"><p>{{.Reply}}</p>
+        {{with .Steps}}<ol class="steps">{{range .}}<li><span>{{.}}</span></li>{{end}}</ol>{{end}}
+        {{with .Saved}}<p class="chat-saved">Money you can protect: <strong>{{.}}</strong></p>{{end}}
+        {{with .Link}}<a class="btn btn-ghost" href="{{.}}">{{$.Body.LinkText}}</a>{{end}}
+      </li>
+      {{end}}
+    </ol>
+    <form class="chat-form" id="chat-form" method="post" action="/chat">
+      <label for="message" class="visually-hidden">Your question</label>
+      <input id="message" name="message" type="text" maxlength="500" autocomplete="off" required placeholder="Type your question…">
+      <button type="button" class="mic-btn" id="mic-btn" aria-label="Speak your question" hidden>{{template "icon-mic"}}</button>
+      <button type="submit" class="btn send-btn" aria-label="Send">{{template "icon-send"}}</button>
+    </form>
+    <p class="muted chat-note">Answers use government MSP and our checked price data. Prices are indicative.</p>
+  </section>
+  <p class="muted">Want more detail? Open the <a href="/dashboard">dashboard</a>.</p>
+</section>
+{{end}}

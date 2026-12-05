@@ -1,4 +1,7 @@
-package voice
+// Package nlu turns a farmer's free words (typed, spoken in the app, or on a
+// phone call) into an intent and module form fields, using the AI with a
+// keyword fallback. The phone channel and the chat share it.
+package nlu
 
 import (
 	"context"
@@ -17,8 +20,8 @@ import (
 // extractTimeout leaves room for the advisor's own AI call inside Twilio's ~15 s limit.
 const extractTimeout = 5 * time.Second
 
-// call is what we understood from the farmer's words: where they are, their crop, and the module form.
-type call struct {
+// Call is what we understood from the farmer's words: where they are, their crop, and the module form.
+type Call struct {
 	District string
 	Crop     string
 	Form     url.Values
@@ -70,8 +73,8 @@ type extracted struct {
 	Spread       string   `json:"spread"`
 }
 
-// understand asks the AI to map speech to fields, falling back to keyword rules if the AI is unavailable.
-func understand(ctx context.Context, client ai.Client, module, speech string, districts, symptoms []string) call {
+// Understand asks the AI to map speech to fields, falling back to keyword rules if the AI is unavailable.
+func Understand(ctx context.Context, client ai.Client, module, speech string, districts, symptoms []string) Call {
 	e := guess(module, speech, districts)
 	if client != nil {
 		ctx, cancel := context.WithTimeout(ctx, extractTimeout)
@@ -116,7 +119,7 @@ func merge(a, g extracted) extracted {
 	return a
 }
 
-func toCall(module string, e extracted) call {
+func toCall(module string, e extracted) Call {
 	f := url.Values{}
 	num := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	switch module {
@@ -140,7 +143,7 @@ func toCall(module string, e extracted) call {
 		f.Set("stage", orDefault(e.Stage, "vegetative"))
 		f.Set("spread", orDefault(e.Spread, "some"))
 	}
-	return call{District: e.District, Crop: e.Crop, Form: f}
+	return Call{District: e.District, Crop: e.Crop, Form: f}
 }
 
 func orDefault(v, d string) string {
@@ -213,4 +216,26 @@ func guess(module, speech string, districts []string) extracted {
 	}
 	sort.Strings(e.Symptoms)
 	return e
+}
+
+// Intent maps what the farmer said to a module, "agent", or "" when unclear.
+func Intent(speech string) string {
+	s := strings.ToLower(speech)
+	rules := []struct {
+		name  string
+		words []string
+	}{
+		{"agent", []string{"agent", "person", "human", "operator", "help"}},
+		{"pests", []string{"pest", "insect", "disease", "worm", "problem", "crop"}},
+		{"inputs", []string{"seed", "fertili", "urea", "dap", "pesticide", "buy", "input"}},
+		{"sell", []string{"sell", "price", "sale", "trader", "market"}},
+	}
+	for _, r := range rules {
+		for _, w := range r.words {
+			if strings.Contains(s, w) {
+				return r.name
+			}
+		}
+	}
+	return ""
 }

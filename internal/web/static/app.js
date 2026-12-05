@@ -21,6 +21,16 @@
       current = btn;
       synth.speak(u);
     };
+    // Also used by the chat to add a speaker button to each new reply.
+    window.ksAddSay = (el, text) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "say-btn";
+      btn.setAttribute("aria-label", "Read aloud");
+      btn.innerHTML = icon;
+      btn.addEventListener("click", (ev) => { ev.preventDefault(); speak(btn, text); });
+      el.appendChild(btn);
+    };
     const targets = "main h1, main h2, main p, main .steps li, main legend, main .field > label, main .tile .title, main .stat .label, main .facts dd, main .risk strong";
     document.querySelectorAll(targets).forEach((el) => {
       if (el.closest(".say-btn, .actions, .footer-note") || !el.textContent.trim()) return;
@@ -65,5 +75,66 @@
       ? "You lose " + rupees(gap) + " per quintal (" + rupees(gap * qtl) + " total) compared with the MSP of " + rupees(msp) + "."
       : "The offer is at or above the MSP of " + rupees(msp) + ".";
     out.scrollIntoView({ behavior: "smooth" });
+  });
+})();
+
+// Chat: answers without a page reload, with optional voice input (browser speech recognition).
+(() => {
+  "use strict";
+  const form = document.getElementById("chat-form");
+  const log = document.getElementById("chat-log");
+  if (!form || !log) return;
+  const input = form.querySelector("#message");
+  const add = (cls, build) => {
+    const li = document.createElement("li");
+    li.className = "bubble " + cls;
+    build(li);
+    log.appendChild(li);
+    log.scrollTop = log.scrollHeight;
+    return li;
+  };
+  const para = (text) => { const p = document.createElement("p"); p.textContent = text; return p; };
+
+  form.addEventListener("submit", async (ev) => {
+    const text = input.value.trim();
+    if (!text || !navigator.onLine) return; // offline: let the normal form post show the browser's offline page
+    ev.preventDefault();
+    add("me", (li) => li.appendChild(para(text)));
+    input.value = "";
+    const wait = add("bot", (li) => { li.innerHTML = '<span class="typing" aria-label="Thinking"><span></span><span></span><span></span></span>'; });
+    try {
+      const res = await fetch("/chat", { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ message: text }) });
+      const r = await res.json();
+      wait.remove();
+      add("bot" + (r.level ? " bot-" + r.level : ""), (li) => {
+        li.appendChild(para(r.reply));
+        if (r.steps && r.steps.length) {
+          const ol = document.createElement("ol"); ol.className = "steps";
+          r.steps.forEach((s) => { const it = document.createElement("li"); const sp = document.createElement("span"); sp.textContent = s; it.appendChild(sp); ol.appendChild(it); });
+          li.appendChild(ol);
+        }
+        if (r.saved) { const p = para("Money you can protect: " + r.saved); p.className = "chat-saved"; li.appendChild(p); }
+        if (window.ksAddSay) window.ksAddSay(li.firstChild, r.reply + (r.steps ? " " + r.steps.join(". ") : ""));
+        if (r.link && /^(\/|tel:)/.test(r.link)) { const a = document.createElement("a"); a.className = "btn btn-ghost"; a.href = r.link; a.textContent = r.linkText || "Open"; li.appendChild(a); }
+      });
+    } catch {
+      wait.remove();
+      add("bot", (li) => li.appendChild(para("Network problem. Please try again, or tap Call me for free.")));
+    }
+  });
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.getElementById("mic-btn");
+  if (!SR || !mic) return;
+  mic.hidden = false;
+  const rec = new SR();
+  rec.lang = "en-IN";
+  rec.interimResults = false;
+  rec.onresult = (e) => { input.value = e.results[0][0].transcript; form.requestSubmit(); };
+  rec.onend = () => mic.classList.remove("listening");
+  mic.addEventListener("click", () => {
+    if (mic.classList.contains("listening")) { rec.stop(); return; }
+    mic.classList.add("listening");
+    try { rec.start(); } catch { mic.classList.remove("listening"); }
   });
 })();

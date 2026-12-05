@@ -18,7 +18,8 @@
   <aside class="sidebar" aria-label="Main">
     <a class="brand" href="/">{{template "icon-mark"}} kisan saathi.</a>
     <nav class="nav" aria-label="Sections">
-      <a href="/" {{if or (eq .Active "dashboard") (eq .Active "home")}}aria-current="page"{{end}}>{{template "icon-dashboard"}} Dashboard</a>
+      <a href="/" {{if eq .Active "chat"}}aria-current="page"{{end}}>{{template "icon-chat"}} Ask Saathi</a>
+      <a href="/dashboard" {{if or (eq .Active "dashboard") (eq .Active "home")}}aria-current="page"{{end}}>{{template "icon-dashboard"}} Dashboard</a>
       <span class="group">Crop cycle</span>
       <a href="/inputs" {{if eq .Active "inputs"}}aria-current="page"{{end}}>{{template "icon-inputs"}} Buy genuine inputs</a>
       <a href="/pests" {{if eq .Active "pests"}}aria-current="page"{{end}}>{{template "icon-pests"}} Protect your crop</a>
@@ -47,11 +48,11 @@
   </div>
 </div>
 <nav class="tabbar" aria-label="Sections">
-  <a class="tab" href="/" {{if or (eq .Active "dashboard") (eq .Active "home")}}aria-current="page"{{end}}>{{template "icon-dashboard"}}Home</a>
+  <a class="tab" href="/" {{if eq .Active "chat"}}aria-current="page"{{end}}>{{template "icon-chat"}}Ask</a>
+  <a class="tab" href="/dashboard" {{if or (eq .Active "dashboard") (eq .Active "home")}}aria-current="page"{{end}}>{{template "icon-dashboard"}}Dashboard</a>
   <a class="tab" href="/inputs" {{if eq .Active "inputs"}}aria-current="page"{{end}}>{{template "icon-inputs"}}Inputs</a>
   <a class="tab" href="/pests" {{if eq .Active "pests"}}aria-current="page"{{end}}>{{template "icon-pests"}}Pests</a>
   <a class="tab" href="/sell" {{if eq .Active "sell"}}aria-current="page"{{end}}>{{template "icon-sell"}}Sell</a>
-  <a class="tab" href="/history" {{if eq .Active "history"}}aria-current="page"{{end}}>{{template "icon-history"}}History</a>
 </nav>
 </body>
 </html>{{end}}

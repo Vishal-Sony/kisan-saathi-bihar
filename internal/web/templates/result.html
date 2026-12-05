@@ -17,7 +17,7 @@
   {{range .Next}}<a class="btn" href="{{.URL}}">{{.Label}} {{template "icon-arrow"}}</a>{{end}}
   <a class="btn btn-sun" href="/callback">{{template "icon-callback"}} Explain on a free call</a>
   <a class="btn btn-ghost" href="/{{.Module}}">Check again</a>
-  <a class="btn btn-ghost" href="/">{{template "icon-dashboard"}} Dashboard</a>
+  <a class="btn btn-ghost" href="/dashboard">{{template "icon-dashboard"}} Dashboard</a>
 </div>
 <p class="source">{{if eq .Source "ai"}}Advice written by AI from the facts above.{{else}}Quick advice from our rules (AI unavailable).{{end}}</p>
 {{end}}

@@ -76,7 +76,7 @@ func profileCookieFor(t *testing.T, h http.Handler) *http.Cookie {
 
 func TestHomeAndHealth(t *testing.T) {
 	h := newTestServer(t)
-	rec := do(h, "GET", "/", "")
+	rec := do(h, "GET", "/dashboard", "")
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "A fair deal at every stage") || !strings.Contains(rec.Body.String(), `href="/stub"`) {
 		t.Fatalf("home: %d", rec.Code)
 	}

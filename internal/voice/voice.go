@@ -12,6 +12,7 @@ import (
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/nlu"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
 )
 
@@ -88,30 +89,8 @@ func (h *Handler) incoming(w http.ResponseWriter, _ *http.Request) {
 	writeTwiML(w, ask(h.withKey("/voice/menu"), menuPrompt, "sell, seed, fertiliser, pest, agent"), h.restart())
 }
 
-// intent maps what the caller said to a module, "agent", or "" when unclear.
-func intent(speech string) string {
-	s := strings.ToLower(speech)
-	rules := []struct {
-		name  string
-		words []string
-	}{
-		{"agent", []string{"agent", "person", "human", "operator", "help"}},
-		{"pests", []string{"pest", "insect", "disease", "worm", "problem", "crop"}},
-		{"inputs", []string{"seed", "fertili", "urea", "dap", "pesticide", "buy", "input"}},
-		{"sell", []string{"sell", "price", "sale", "trader", "market"}},
-	}
-	for _, r := range rules {
-		for _, w := range r.words {
-			if strings.Contains(s, w) {
-				return r.name
-			}
-		}
-	}
-	return ""
-}
-
 func (h *Handler) menu(w http.ResponseWriter, r *http.Request) {
-	switch m := intent(r.PostForm.Get("SpeechResult")); {
+	switch m := nlu.Intent(r.PostForm.Get("SpeechResult")); {
 	case m == "agent":
 		h.toAgent(w)
 	case modulePrompts[m] != "" && h.advisors[m] != nil:
@@ -129,7 +108,7 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		writeTwiML(w, h.restart())
 		return
 	}
-	if intent(speech) == "agent" {
+	if nlu.Intent(speech) == "agent" {
 		h.toAgent(w)
 		return
 	}
@@ -137,7 +116,7 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		writeTwiML(w, h.askFor(m, modulePrompts[m]), h.restart())
 		return
 	}
-	c := understand(r.Context(), h.ai, m, speech, h.districts, h.symptoms)
+	c := nlu.Understand(r.Context(), h.ai, m, speech, h.districts, h.symptoms)
 	fc, note := h.context(c)
 	v, err := a.Handle(r.Context(), fc, c.Form)
 	var inErr *advisor.InputError
@@ -157,9 +136,9 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) after(w http.ResponseWriter, r *http.Request) {
 	speech := strings.ToLower(r.PostForm.Get("SpeechResult"))
 	switch {
-	case intent(speech) == "agent":
+	case nlu.Intent(speech) == "agent":
 		h.toAgent(w)
-	case strings.Contains(speech, "menu") || intent(speech) != "":
+	case strings.Contains(speech, "menu") || nlu.Intent(speech) != "":
 		writeTwiML(w, h.restart())
 	default:
 		writeTwiML(w, sayText("Thank you for calling Kisan Saathi."), hangup{})
@@ -181,7 +160,7 @@ func (h *Handler) toAgent(w http.ResponseWriter) {
 }
 
 // context builds the farmer context from the call; unknown districts fall back to a default the caller is told about.
-func (h *Handler) context(c call) (advisor.FarmerContext, string) {
+func (h *Handler) context(c nlu.Call) (advisor.FarmerContext, string) {
 	note := ""
 	d, ok := h.store.District(c.District)
 	if !ok {

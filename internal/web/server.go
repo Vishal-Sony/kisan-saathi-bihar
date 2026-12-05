@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/history"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/weather"
@@ -38,6 +39,7 @@ type Server struct {
 	caller     CallBacker // nil disables call-back
 	callLimit  *limiter
 	askLimit   *rateLimiter
+	ai         ai.Client        // nil: chat answers with help text only
 	history    history.Store    // nil disables history
 	weather    weather.Provider // nil hides weather on the dashboard
 }
@@ -52,6 +54,7 @@ type Options struct {
 	Forms      fs.FS            // module form templates; defaults to the embedded templates
 	Routes     []Registrar      // extra route groups, e.g. the phone channel
 	CallBacker CallBacker       // places free calls to farmers; nil disables the feature
+	AI         ai.Client        // answers chat questions from our data; nil disables AI answers
 	History    history.Store    // stores past checks; nil disables history
 	Weather    weather.Provider // dashboard weather; nil hides it
 }
@@ -70,7 +73,7 @@ type Registrar interface {
 // NewServer parses templates once and indexes the advisors.
 func NewServer(o Options) (*Server, error) {
 	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now, routes: o.Routes, caller: o.CallBacker,
-		history: o.History, weather: o.Weather}
+		history: o.History, weather: o.Weather, ai: o.AI}
 	if s.now == nil {
 		s.now = time.Now
 	}
@@ -98,7 +101,9 @@ func NewServer(o Options) (*Server, error) {
 // Handler returns the full HTTP handler with middleware applied.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", s.handleHome)
+	mux.HandleFunc("GET /{$}", s.handleChatPage)
+	mux.HandleFunc("POST /chat", s.handleChat)
+	mux.HandleFunc("GET /dashboard", s.handleHome)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /sw.js", s.handleServiceWorker)
 	mux.HandleFunc("GET /offline-rules.json", s.handleOfflineRules)
