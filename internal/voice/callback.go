@@ -2,7 +2,9 @@ package voice
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -29,7 +31,8 @@ func NewTwilioCaller(sid, token, from, publicURL string) *TwilioCaller {
 
 // CallBack asks Twilio to ring the farmer and connect them to the voice menu.
 func (c *TwilioCaller) CallBack(ctx context.Context, to string) error {
-	form := url.Values{"To": {to}, "From": {c.From}, "Url": {c.AnswerURL}, "Method": {"POST"}}
+	// Twilio trial accounts reject optional parameters such as Method; POST is the default anyway.
+	form := url.Values{"To": {to}, "From": {c.From}, "Url": {c.AnswerURL}}
 	endpoint := fmt.Sprintf("%s/2010-04-01/Accounts/%s/Calls.json", c.BaseURL, url.PathEscape(c.AccountSID))
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
@@ -43,7 +46,12 @@ func (c *TwilioCaller) CallBack(ctx context.Context, to string) error {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusCreated && resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("place call: twilio status %d", resp.StatusCode)
+		var e struct {
+			Code    int    `json:"code"`
+			Message string `json:"message"`
+		}
+		_ = json.NewDecoder(io.LimitReader(resp.Body, 16<<10)).Decode(&e) // best effort: the status alone is still reported
+		return fmt.Errorf("place call: twilio status %d, code %d: %s", resp.StatusCode, e.Code, e.Message)
 	}
 	return nil
 }
