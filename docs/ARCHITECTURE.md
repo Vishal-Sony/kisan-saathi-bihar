@@ -173,10 +173,40 @@ Adopted:
 Revised build order:
 | Time | Work |
 |---|---|
-| 11:50–12:05 | Skeleton + Dockerfile + **first Render deploy** |
+| 11:50–12:05 | Skeleton + Dockerfile + **CI workflow** + store/verdict tests + **first Render deploy** |
 | 12:05–12:10 | README skeleton |
-| 12:10–12:30 | **SellSmart** deep (rules + tests + prompt + page + offline fallback) |
+| 12:10–12:30 | **SellSmart** deep (rules + **tests incl. context_test** + prompt + page + offline fallback) |
 | 12:30–12:45 | Input Check, then Pest Watch (in parallel if possible) |
 | 12:45–12:55 | Voice (4 handlers + signature) |
 | 12:55–13:00 | Help bar TTS, `/presubmit` → submission #1 right after 13:00 |
 | 13:00–13:45 | Deploy, grader feedback, fixes; **13:45 LinkedIn post**; submission #2 only if clearly better |
+
+## 9. Testing strategy (written with each module, never "later")
+Every package with logic ships its `_test.go` in the same commit. `go test ./...` and `go vet ./...` run in **GitHub Actions** on every push (`.github/workflows/ci.yml`), with the badge in the README.
+
+| Package | Test file | What it proves |
+|---|---|---|
+| `store` | `store_test.go` | Embedded seed JSON loads; every row has `Source`/`AsOf`; every crop/district referenced exists (data integrity) |
+| `advisor/sellsmart` | `rules_test.go` (table) | Offer below MSP → RED with correct ₹ gap; at/above → GREEN; moisture deduction above the allowed rate flagged with ₹ loss; PACS window open/closed by month |
+| `advisor/sellsmart` | `context_test.go` | **Same offer, different context → different decision** (north vs south zone storage risk; PACS open in Dec vs closed in Jun). This is the "decisions based on user context" proof |
+| `advisor/inputcheck` | `rules_test.go` | Price > MRP → overcharge ₹; price far below MRP → fake risk; red-flag weights sum to the right level |
+| `advisor/pestwatch` | `rules_test.go` | Symptoms + crop + stage → expected pest; humid weather raises risk level; no match → AMBER "ask an expert" |
+| `advisor` (shared) | `verdict_test.go` | AI output is **overridden by rule Level/Facts** (LLM can't change numbers); malformed AI JSON → rule fallback; AI timeout → fallback with `Source="rules"` |
+| `advisor/*` | `ParseInput` cases | Missing/negative/huge/non-numeric inputs rejected with a friendly error |
+| `ai` | `fake.go` | Deterministic fake client used by all tests (no network, no key) |
+| `weather` | `weather_test.go` | `httptest` fake Open-Meteo: parse OK, timeout → no weather, cache hit |
+| `web` | `handlers_test.go` | `httptest`: home 200, each form POST → result page with verdict, bad input → 400 page, security headers present, body size limit enforced |
+| `voice` | `signature_test.go` | Known Twilio signature vector validates; tampered param fails → 403 |
+| `voice` | `twiml_test.go` | Menu keywords route correctly ("agent" → `<Dial>`); answer TwiML is valid XML with `<Say>` |
+
+Conventions: table-driven, `t.Run` names that read as specs ("offer_below_msp_is_red"), no network in tests, no sleeps.
+
+## 10. Quality bar (maps to the official evaluation criteria)
+| Criterion | How this design meets it |
+|---|---|
+| Code quality | One package per concern, identical module shape (input → rules → AI → verdict), typed inputs, small functions, `gofmt`/`go vet` clean, wrapped errors, package docs |
+| Problem alignment | One module per brief stage (Sourcing/Growing/Selling); README maps each brief line (basic phones, patchy internet, English, cheaper/faster/healthier/more profitable) to a feature; context-driven decisions |
+| Security | Twilio signature, body limits, input validation, template escaping, security headers, env secrets, no PII stored, distroless non-root image |
+| Efficiency | Single static binary, embedded data parsed once, one shared AI client, timeouts, weather cache, < 50 KB pages, no frameworks |
+| Testing | Section 9 + CI on every push |
+| Accessibility | `lang`, labels, ≥ 48 px targets, contrast, visible focus, `aria-live` results, chart `<title>`/`<desc>`, read-aloud, works without JS, human agent option |
