@@ -5,6 +5,7 @@ import (
 	"embed"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"net/http"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
@@ -44,19 +45,30 @@ var funcs = template.FuncMap{
 }
 
 // loadTemplates parses the shared layout once per page so each page can define "content".
-// names lists module form templates (templates/<name>.html) in addition to the core pages.
-func loadTemplates(names []string) (map[string]*template.Template, error) {
+// forms holds one <name>.html per module in addition to the core pages.
+func loadTemplates(forms fs.FS, names []string) (map[string]*template.Template, error) {
 	base, err := template.New("").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/icons.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse layout: %w", err)
 	}
 	pages := map[string]*template.Template{}
-	for _, name := range append([]string{"home", "profile", "result", "error"}, names...) {
-		t, err := template.Must(base.Clone()).ParseFS(templateFS, "templates/"+name+".html")
+	parse := func(fsys fs.FS, name, path string) error {
+		t, err := template.Must(base.Clone()).ParseFS(fsys, path)
 		if err != nil {
-			return nil, fmt.Errorf("parse page %s: %w", name, err)
+			return fmt.Errorf("parse page %s: %w", name, err)
 		}
 		pages[name] = t
+		return nil
+	}
+	for _, name := range []string{"home", "profile", "result", "error"} {
+		if err := parse(templateFS, name, "templates/"+name+".html"); err != nil {
+			return nil, err
+		}
+	}
+	for _, name := range names {
+		if err := parse(forms, name, name+".html"); err != nil {
+			return nil, err
+		}
 	}
 	return pages, nil
 }

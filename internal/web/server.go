@@ -41,6 +41,7 @@ type Options struct {
 	Log        *slog.Logger
 	AgentPhone string
 	Now        func() time.Time // injectable clock for tests
+	Forms      fs.FS            // module form templates; defaults to the embedded templates
 }
 
 // NewServer parses templates once and indexes the advisors.
@@ -56,7 +57,11 @@ func NewServer(o Options) (*Server, error) {
 		s.metas = append(s.metas, m)
 		names = append(names, m.Name)
 	}
-	pages, err := loadTemplates(names)
+	forms := o.Forms
+	if forms == nil {
+		forms, _ = fs.Sub(templateFS, "templates") // embedded at build time, so Sub cannot fail
+	}
+	pages, err := loadTemplates(forms, names)
 	if err != nil {
 		return nil, err
 	}

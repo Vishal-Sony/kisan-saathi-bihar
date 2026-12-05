@@ -1,0 +1,34 @@
+{{define "content"}}
+<h1>{{.Body.Meta.Title}}</h1>
+<p class="lead">Tell us the trader's offer. We compare it with the government MSP and your local price.</p>
+{{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
+{{$v := .Body.Values}}{{$crop := or ($v.Get "crop") .Profile.Crop}}
+<form method="post" action="/sell">
+  <fieldset>
+    <legend>Crop</legend>
+    <div class="choices">
+      {{range .Body.Data}}<label class="choice"><input type="radio" name="crop" value="{{.ID}}" {{if eq .ID $crop}}checked{{end}} required> {{.Name}}</label>{{end}}
+    </div>
+  </fieldset>
+  <div class="field">
+    <label for="quintals">How much to sell? <span class="hint">in quintals (1 quintal = 100 kg)</span></label>
+    <input id="quintals" name="quintals" type="number" inputmode="decimal" min="0.1" max="10000" step="0.1" value="{{$v.Get "quintals"}}" required>
+  </div>
+  <div class="field">
+    <label for="offer">Trader's price <span class="hint">₹ per quintal</span></label>
+    <input id="offer" name="offer" type="number" inputmode="numeric" min="100" max="20000" step="1" value="{{$v.Get "offer"}}" required>
+  </div>
+  <fieldset>
+    <legend>Weight cut for moisture? <span class="hint">optional</span></legend>
+    <div class="field">
+      <label for="moisture">Moisture the trader says <span class="hint">%</span></label>
+      <input id="moisture" name="moisture" type="number" inputmode="decimal" min="5" max="40" step="0.5" value="{{$v.Get "moisture"}}">
+    </div>
+    <div class="field">
+      <label for="deducted">Weight the trader wants to cut <span class="hint">total kg</span></label>
+      <input id="deducted" name="deducted" type="number" inputmode="numeric" min="0" step="1" value="{{$v.Get "deducted"}}">
+    </div>
+  </fieldset>
+  <button class="btn" type="submit">Check this offer</button>
+</form>
+{{end}}

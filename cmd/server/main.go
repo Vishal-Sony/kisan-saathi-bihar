@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/sellsmart"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/config"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
@@ -49,12 +50,13 @@ func run(log *slog.Logger) error {
 		log.Warn("GEMINI_API_KEY not set: using rule-based advice only")
 	}
 
-	advisors := []advisor.Advisor{} // modules are registered here as they are built
+	advisors := []advisor.Advisor{
+		sellsmart.New(st, refiner),
+	}
 	srv, err := web.NewServer(web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone})
 	if err != nil {
 		return err
 	}
-	_ = refiner // used by the advisors
 
 	httpSrv := &http.Server{
 		Addr:              ":" + cfg.Port,
