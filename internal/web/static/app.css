@@ -102,6 +102,8 @@ fieldset { border: var(--stroke) solid var(--line); border-radius: var(--radius)
 
 /* help bar */
 .helpbar { position: sticky; bottom: 0; background: var(--paper-soft); border-top: 2px solid var(--line); }
-.helpbar-inner { display: flex; gap: var(--space-1); padding-top: var(--space-1); padding-bottom: var(--space-1); }
-.helpbar .btn { flex: 1; padding: 0.5rem var(--space-1); }
+.helpbar-inner { display: flex; flex-wrap: wrap; gap: var(--space-1); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.helpbar .btn { flex: 1 1 8rem; padding: 0.5rem var(--space-1); }
+.callout { border: var(--stroke) solid var(--ink); border-radius: var(--radius); padding: var(--space-3); background: var(--sky-soft); margin: var(--space-3) 0; }
+.callout h2 { margin-top: 0; }
 footer { max-width: var(--content-max); margin: 0 auto; padding: var(--space-2); }

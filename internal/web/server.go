@@ -33,6 +33,8 @@ type Server struct {
 	agentPhone string
 	now        func() time.Time
 	routes     []Registrar
+	caller     CallBacker // nil disables call-back
+	callLimit  *limiter
 }
 
 // Options configures a Server.
@@ -44,7 +46,11 @@ type Options struct {
 	Now        func() time.Time // injectable clock for tests
 	Forms      fs.FS            // module form templates; defaults to the embedded templates
 	Routes     []Registrar      // extra route groups, e.g. the phone channel
+	CallBacker CallBacker       // places free calls to farmers; nil disables the feature
 }
+
+// callWindow is the minimum gap between call-backs to the same number or from the same visitor.
+const callWindow = 2 * time.Minute
 
 // Registrar adds its own routes to the server's mux.
 type Registrar interface {
@@ -53,10 +59,11 @@ type Registrar interface {
 
 // NewServer parses templates once and indexes the advisors.
 func NewServer(o Options) (*Server, error) {
-	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now, routes: o.Routes}
+	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now, routes: o.Routes, caller: o.CallBacker}
 	if s.now == nil {
 		s.now = time.Now
 	}
+	s.callLimit = newLimiter(callWindow, s.now)
 	names := make([]string, 0, len(o.Advisors))
 	for _, a := range o.Advisors {
 		m := a.Meta()
@@ -85,6 +92,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /offline-rules.json", s.handleOfflineRules)
 	mux.HandleFunc("GET /profile", s.handleProfileForm)
 	mux.HandleFunc("POST /profile", s.handleProfileSave)
+	mux.HandleFunc("GET /callback", s.handleCallbackForm)
+	mux.HandleFunc("POST /callback", s.handleCallbackSubmit)
 	static, _ := fs.Sub(staticFS, "static") // static is embedded at build time, so Sub cannot fail
 	mux.Handle("GET /static/", cacheFor(24*time.Hour, http.StripPrefix("/static/", http.FileServerFS(static))))
 	for name := range s.advisors {

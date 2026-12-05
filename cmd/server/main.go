@@ -64,8 +64,11 @@ func run(log *slog.Logger) error {
 	}
 	phone := voice.New(voice.Options{Advisors: advisors, Store: st, AI: refiner.Client, AuthToken: cfg.TwilioAuthToken,
 		PublicURL: cfg.PublicURL, AgentPhone: cfg.AgentPhone, Log: log})
-	srv, err := web.NewServer(web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone,
-		Routes: []web.Registrar{phone}})
+	opts := web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone, Routes: []web.Registrar{phone}}
+	if cfg.CallBackEnabled() {
+		opts.CallBacker = voice.NewTwilioCaller(cfg.TwilioSID, cfg.TwilioAuthToken, cfg.TwilioNumber, cfg.PublicURL)
+	}
+	srv, err := web.NewServer(opts)
 	if err != nil {
 		return err
 	}

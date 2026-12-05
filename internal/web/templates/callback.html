@@ -1,0 +1,23 @@
+{{define "content"}}
+<h1>Get a free call</h1>
+{{if .Body.Done}}
+<section class="verdict verdict-good" aria-live="polite">
+  <h2>Calling you now.</h2>
+  <p>Pick up the call. Our assistant will ask what you need. Say AGENT anytime to talk to a person.</p>
+</section>
+<div class="actions"><a class="btn btn-ghost" href="/">Home</a></div>
+{{else}}
+<p class="lead">No balance? No smartphone data? Enter your number and our assistant calls you for free. Ask about prices, seeds, fertiliser or pests by voice.</p>
+{{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
+{{if .Body.Enabled}}
+<form method="post" action="/callback">
+  <div class="field">
+    <label for="phone">Your mobile number <span class="hint">10 digits</span></label>
+    <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="98765 43210">
+  </div>
+  <button class="btn" type="submit">{{template "icon-phone"}} Call me now</button>
+</form>
+<p class="muted">We use your number only to place this call. We do not store it.</p>
+{{end}}
+{{end}}
+{{end}}

@@ -18,6 +18,8 @@ import (
 
 const stubForm = `{{define "content"}}<h1>{{.Body.Meta.Title}}</h1>{{with .Body.Error}}<p role="alert">{{.}}</p>{{end}}{{end}}`
 
+var testForms = fstest.MapFS{"stub.html": {Data: []byte(stubForm)}}
+
 // stubAdvisor returns a fixed verdict, or an input error when price is "bad".
 type stubAdvisor struct{}
 
@@ -42,7 +44,7 @@ func newTestServer(t *testing.T) http.Handler {
 	s, err := NewServer(Options{Store: st, Advisors: []advisor.Advisor{stubAdvisor{}},
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), AgentPhone: "+910000000000",
 		Now:   func() time.Time { return time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC) },
-		Forms: fstest.MapFS{"stub.html": {Data: []byte(stubForm)}}})
+		Forms: testForms})
 	if err != nil {
 		t.Fatal(err)
 	}

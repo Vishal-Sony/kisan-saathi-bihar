@@ -63,7 +63,7 @@ func loadTemplates(forms fs.FS, names []string) (map[string]*template.Template, 
 		pages[name] = t
 		return nil
 	}
-	for _, name := range []string{"home", "profile", "result", "error"} {
+	for _, name := range []string{"home", "profile", "result", "error", "callback"} {
 		if err := parse(templateFS, name, "templates/"+name+".html"); err != nil {
 			return nil, err
 		}

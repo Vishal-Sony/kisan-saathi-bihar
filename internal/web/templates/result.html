@@ -19,6 +19,7 @@
 <div class="actions">
   {{range .Next}}<a class="btn btn-ghost" href="{{.URL}}">{{.Label}}</a>{{end}}
   <a class="btn btn-ghost" href="/{{.Module}}">Check again</a>
+  <a class="btn btn-ghost" href="/callback">Explain on a free call</a>
   <a class="btn btn-ghost" href="/">Home</a>
 </div>
 <p class="source">{{if eq .Source "ai"}}Advice written by AI from the facts above.{{else}}Quick advice from our rules (AI unavailable).{{end}}</p>
