@@ -191,4 +191,4 @@ func (h *Handler) symptomIDs() []string {
 }
 
 // IncomingURL is the webhook to give Twilio when placing a call: public URL plus the call key.
-func (h *Handler) IncomingURL() string { return h.publicURL + h.withKey("/voice/incoming") }
+func (h *Handler) IncomingURL() string { return h.withKey("/voice/incoming") }

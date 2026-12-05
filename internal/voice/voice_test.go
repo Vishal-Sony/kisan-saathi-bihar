@@ -117,7 +117,7 @@ func TestCallKey(t *testing.T) {
 func TestMenuRouting(t *testing.T) {
 	h, _ := setup(t)
 	tests := []struct{ speech, want string }{
-		{"I want to sell my paddy", `action="/voice/answer?m=sell&amp;k=`},
+		{"I want to sell my paddy", `action="https://example.test/voice/answer?m=sell&amp;k=`},
 		{"agent please", "<Dial>+911234567890</Dial>"},
 		{"blah", "did not understand"},
 	}
@@ -150,7 +150,7 @@ func TestAnswerUsesSpeechAndContext(t *testing.T) {
 func TestAnswerReasksOnMissingInfo(t *testing.T) {
 	h, _ := setup(t)
 	body := post(h, "/voice/answer?m=sell", url.Values{"SpeechResult": {"paddy please"}}, true).Body.String()
-	if !strings.Contains(body, "Please say the price.") || !strings.Contains(body, `action="/voice/answer?m=sell&amp;k=`) {
+	if !strings.Contains(body, "Please say the price.") || !strings.Contains(body, `action="https://example.test/voice/answer?m=sell&amp;k=`) {
 		t.Fatalf("should re-ask for the missing price: %s", body)
 	}
 }

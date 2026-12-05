@@ -49,13 +49,13 @@ func callKey(token string) string {
 	return hex.EncodeToString(mac.Sum(nil))[:32]
 }
 
-// withKey appends the call key to a webhook path.
+// withKey turns a webhook path into the absolute URL Twilio should call, including the call key.
 func (h *Handler) withKey(path string) string {
 	sep := "?"
 	if strings.Contains(path, "?") {
 		sep = "&"
 	}
-	return path + sep + "k=" + h.key
+	return h.publicURL + path + sep + "k=" + h.key
 }
 
 // fromTwilio accepts a valid Twilio signature, or the secret call key we issued.
@@ -74,6 +74,9 @@ func (h *Handler) requireTwilio(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "bad request", http.StatusBadRequest)
 			return
 		}
+		h.log.Info("voice request", "path", r.URL.Path, "module", r.URL.Query().Get("m"),
+			"has_signature", r.Header.Get("X-Twilio-Signature") != "", "has_key", r.URL.Query().Get("k") != "",
+			"speech", r.PostForm.Get("SpeechResult"), "call_status", r.PostForm.Get("CallStatus"))
 		if !h.fromTwilio(r) {
 			h.log.Warn("rejected voice request: bad or missing Twilio signature",
 				"checked_url", h.publicURL+r.URL.Path, "has_signature", r.Header.Get("X-Twilio-Signature") != "",
