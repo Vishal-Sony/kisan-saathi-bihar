@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/inputcheck"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/sellsmart"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/config"
@@ -51,6 +52,7 @@ func run(log *slog.Logger) error {
 	}
 
 	advisors := []advisor.Advisor{
+		inputcheck.New(st, refiner),
 		sellsmart.New(st, refiner),
 	}
 	srv, err := web.NewServer(web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone})

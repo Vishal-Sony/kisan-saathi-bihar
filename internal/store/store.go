@@ -76,14 +76,43 @@ type PACSWindow struct {
 	Sourced
 }
 
+// InputProduct is a farm input. MRP is 0 when the price is not fixed by the government.
+type InputProduct struct {
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	Type string  `json:"type"` // fertiliser, seed or pesticide
+	Unit string  `json:"unit"`
+	MRP  float64 `json:"mrp"`
+	Sourced
+}
+
+// Dose is the indicative number of bags of a fertiliser a crop needs per acre.
+type Dose struct {
+	Crop        string  `json:"crop"`
+	Product     string  `json:"product"`
+	BagsPerAcre float64 `json:"bagsPerAcre"`
+	Sourced
+}
+
+// ComplaintRoute is where a farmer can report a problem with an input type.
+type ComplaintRoute struct {
+	Type      string `json:"type"`
+	Authority string `json:"authority"`
+	URL       string `json:"url"`
+	Sourced
+}
+
 type seed struct {
-	Districts     []District     `json:"districts"`
-	Crops         []Crop         `json:"crops"`
-	MSP           []MSP          `json:"msp"`
-	PriceBands    []PriceBand    `json:"priceBands"`
-	MoistureRules []MoistureRule `json:"moistureRules"`
-	StorageRisks  []StorageRisk  `json:"storageRisks"`
-	PACSWindows   []PACSWindow   `json:"pacsWindows"`
+	Districts     []District       `json:"districts"`
+	Crops         []Crop           `json:"crops"`
+	MSP           []MSP            `json:"msp"`
+	PriceBands    []PriceBand      `json:"priceBands"`
+	MoistureRules []MoistureRule   `json:"moistureRules"`
+	StorageRisks  []StorageRisk    `json:"storageRisks"`
+	PACSWindows   []PACSWindow     `json:"pacsWindows"`
+	InputProducts []InputProduct   `json:"inputProducts"`
+	Doses         []Dose           `json:"doses"`
+	Complaints    []ComplaintRoute `json:"complaintRoutes"`
 }
 
 // Store provides indexed, read-only access to the reference data.
@@ -95,6 +124,9 @@ type Store struct {
 	moisture  map[string]MoistureRule
 	storage   map[string]StorageRisk // key crop|zone
 	pacs      map[string]PACSWindow
+	products  map[string]InputProduct
+	doses     map[string]Dose // key crop|product
+	complaint map[string]ComplaintRoute
 	order     seed
 }
 
@@ -112,6 +144,16 @@ func parse(raw []byte) (*Store, error) {
 		districts: map[string]District{}, crops: map[string]Crop{}, msp: map[string]MSP{},
 		bands: map[string]PriceBand{}, moisture: map[string]MoistureRule{},
 		storage: map[string]StorageRisk{}, pacs: map[string]PACSWindow{}, order: s,
+		products: map[string]InputProduct{}, doses: map[string]Dose{}, complaint: map[string]ComplaintRoute{},
+	}
+	for _, p := range s.InputProducts {
+		st.products[p.ID] = p
+	}
+	for _, d := range s.Doses {
+		st.doses[d.Crop+"|"+d.Product] = d
+	}
+	for _, c := range s.Complaints {
+		st.complaint[c.Type] = c
 	}
 	for _, d := range s.Districts {
 		st.districts[d.Name] = d
@@ -171,6 +213,20 @@ func (st *Store) validate() error {
 	for _, p := range st.order.PACSWindows {
 		check("pacsWindow", p.Crop, p.Sourced)
 	}
+	for _, d := range st.order.Doses {
+		check("dose", d.Crop, d.Sourced)
+		if _, ok := st.products[d.Product]; !ok {
+			errs = append(errs, fmt.Errorf("dose: unknown product %q", d.Product))
+		}
+	}
+	for _, p := range st.order.InputProducts {
+		if p.Source == "" || p.AsOf == "" {
+			errs = append(errs, fmt.Errorf("product %q: missing source/asOf", p.ID))
+		}
+		if _, ok := st.complaint[p.Type]; !ok {
+			errs = append(errs, fmt.Errorf("product %q: no complaint route for type %q", p.ID, p.Type))
+		}
+	}
 	return errors.Join(errs...)
 }
 
@@ -213,3 +269,23 @@ func (st *Store) Districts() []District {
 
 // Crops returns all crops in seed order, for forms.
 func (st *Store) Crops() []Crop { return append([]Crop(nil), st.order.Crops...) }
+
+// Product looks up a farm input by id.
+func (st *Store) Product(id string) (InputProduct, bool) { p, ok := st.products[id]; return p, ok }
+
+// Products returns all farm inputs in seed order, for forms.
+func (st *Store) Products() []InputProduct {
+	return append([]InputProduct(nil), st.order.InputProducts...)
+}
+
+// Dose returns the indicative bags per acre of a product for a crop.
+func (st *Store) Dose(crop, product string) (Dose, bool) {
+	d, ok := st.doses[crop+"|"+product]
+	return d, ok
+}
+
+// Complaint returns where to report a problem with an input type.
+func (st *Store) Complaint(inputType string) (ComplaintRoute, bool) {
+	c, ok := st.complaint[inputType]
+	return c, ok
+}
