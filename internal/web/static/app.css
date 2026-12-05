@@ -34,7 +34,6 @@ h2 { font-size: var(--text-xl); }
   padding: var(--space-3); border: var(--stroke) solid var(--ink); border-radius: var(--radius);
   color: var(--ink); text-decoration: none; background: var(--paper);
 }
-.tile:hover { background: var(--paper-soft); }
 .tile-sourcing { background: var(--sun); }
 .tile-growing { background: var(--sky); }
 .tile-selling { background: var(--field); color: var(--field-ink); border-color: var(--field); }
@@ -58,18 +57,20 @@ fieldset { border: var(--stroke) solid var(--line); border-radius: var(--radius)
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
   min-height: var(--tap); padding: 0.75rem var(--space-3); border-radius: var(--radius-btn);
-  transition: background-color var(--ease), color var(--ease), transform var(--ease), box-shadow var(--ease);
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease);
   border: var(--stroke) solid var(--field); background: var(--field); color: var(--field-ink);
   font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; width: 100%;
 }
 @media (min-width: 40rem) { .btn { width: auto; } }
-.btn:hover { background: var(--field-hover); border-color: var(--field-hover); transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
-.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn:hover { background: var(--field-hover); border-color: var(--field-hover); }
 .btn-ghost { background: var(--paper); color: var(--field); }
 .btn-ghost:hover { background: var(--field); color: var(--field-ink); border-color: var(--field); }
-.tile { transition: transform var(--ease), box-shadow var(--ease); }
-.tile:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--ink); }
-@media (prefers-reduced-motion: reduce) { .btn, .tile { transition: none; } .btn:hover, .tile:hover { transform: none; } }
+.tile { transition: background-color var(--ease), border-color var(--ease); }
+.tile:hover { border-color: var(--field); background: var(--paper-soft); }
+.tile-sourcing:hover { background: var(--sun-hover); }
+.tile-growing:hover { background: var(--sky-hover); }
+.tile-selling:hover { background: var(--field-hover); border-color: var(--field-hover); }
+@media (prefers-reduced-motion: reduce) { .btn, .tile { transition: none; } }
 .btn svg { width: 24px; height: 24px; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0; }
 .error-box { border: var(--stroke) solid var(--bad); background: var(--bad-soft); border-radius: var(--radius); padding: var(--space-2); }
