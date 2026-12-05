@@ -1,0 +1,19 @@
+{{define "content"}}
+<div class="page-head"><div><h1>Your history</h1><p class="lead">Every check you made, and the money it helped you protect.</p></div></div>
+{{with .Body}}
+<div class="grid grid-3 reveal">
+  <div class="card stat stat-good"><span class="label">Money protected</span><span class="value">{{rupees .Saved}}</span><span class="note">total</span></div>
+  <div class="card stat"><span class="label">Checks made</span><span class="value">{{len .Entries}}</span><span class="note">kept for your device</span></div>
+  <div class="card stat"><span class="label">Need help?</span><span class="value">1800-180-1551</span><span class="note">Kisan Call Centre (free)</span></div>
+</div>
+<div class="grid grid-2 reveal mt">
+  <section class="card"><h2>{{template "icon-chart"}} Money protected per check</h2>
+    {{with .Chart}}{{template "chart" .}}{{else}}<div class="empty">{{template "icon-shield"}}<p>When a check finds an overcharge or a low offer, the money you protect shows here.</p></div>{{end}}
+  </section>
+  <section class="card"><h2>{{template "icon-history"}} All checks</h2>
+    {{if .Entries}}<ul class="list">{{range .Entries}}<li><span class="lvl lvl-{{.Level}}" aria-label="{{.Level}}"></span><span><strong>{{moduleLabel .Module}}</strong> · {{.Headline}}</span><span class="muted">{{.At.Format "2 Jan 15:04"}}</span></li>{{end}}</ul>
+    {{else}}<div class="empty">{{template "icon-shield"}}<p>No checks yet.</p><a class="btn" href="/sell">Check a trader's offer</a></div>{{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

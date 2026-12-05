@@ -1,26 +1,23 @@
 {{define "content"}}
 {{with .Body}}
-<section class="verdict verdict-{{.Level}}" aria-live="polite" data-speak="{{.Speech}}">
+<div class="grid grid-2">
+<section class="card verdict verdict-{{.Level}}" aria-live="polite">
   <span class="badge badge-{{.Level}}">{{levelText .Level}}</span>
-  <h1>{{.Headline}}</h1>
-  {{with .Chart}}
-  <svg class="chart" role="img" aria-labelledby="chart-title" viewBox="0 0 320 {{chartHeight .}}" preserveAspectRatio="xMinYMin meet">
-    <title id="chart-title">{{.Title}}</title>
-    {{range $i, $b := .Bars}}
-      <text x="0" y="{{barTextY $i}}">{{$b.Label}}: {{$b.Display}}</text>
-      <rect x="0" y="{{barY $i}}" width="{{barWidth $b.Width}}" height="16" rx="8" class="{{if $b.Highlight}}bar-me{{else}}bar{{end}}"/>
-    {{end}}
-  </svg>
-  {{end}}
-  <h2>What to do</h2>
-  <ol class="steps">{{range .Steps}}<li>{{.}}</li>{{end}}</ol>
-  {{with .Facts}}<dl class="facts">{{range .}}<dt>{{.Label}}</dt><dd>{{.Value}}</dd>{{end}}</dl>{{end}}
+  <h1 data-say="{{.Speech}}">{{.Headline}}</h1>
+  {{if gt .Saved 0.0}}<div class="saved">{{template "icon-shield"}}<div class="stat"><span class="label">Money you can protect</span><span class="value">{{rupees .Saved}}</span></div></div>{{end}}
+  <h2 class="mt">What to do</h2>
+  <ol class="steps">{{range .Steps}}<li><span>{{.}}</span></li>{{end}}</ol>
 </section>
+<div class="grid">
+  {{with .Chart}}<section class="card"><h2>{{template "icon-chart"}} {{.Title}}</h2>{{template "chart" .}}</section>{{end}}
+  {{with .Facts}}<section class="card"><h2>{{template "icon-dashboard"}} The facts</h2><dl class="facts">{{range .}}<dt>{{.Label}}</dt><dd>{{.Value}}</dd>{{end}}</dl></section>{{end}}
+</div>
+</div>
 <div class="actions">
-  {{range .Next}}<a class="btn btn-ghost" href="{{.URL}}">{{.Label}}</a>{{end}}
+  {{range .Next}}<a class="btn" href="{{.URL}}">{{.Label}} {{template "icon-arrow"}}</a>{{end}}
+  <a class="btn btn-sun" href="/callback">{{template "icon-callback"}} Explain on a free call</a>
   <a class="btn btn-ghost" href="/{{.Module}}">Check again</a>
-  <a class="btn btn-ghost" href="/callback">Explain on a free call</a>
-  <a class="btn btn-ghost" href="/">Home</a>
+  <a class="btn btn-ghost" href="/">{{template "icon-dashboard"}} Dashboard</a>
 </div>
 <p class="source">{{if eq .Source "ai"}}Advice written by AI from the facts above.{{else}}Quick advice from our rules (AI unavailable).{{end}}</p>
 {{end}}

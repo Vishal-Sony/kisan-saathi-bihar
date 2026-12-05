@@ -127,6 +127,7 @@ func buildVerdict(in Input, p store.InputProduct, an Analysis, route store.Compl
 		v.Next = append(v.Next, advisor.Link{Label: "Report this dealer", URL: route.URL})
 		v.Facts = append(v.Facts, advisor.Fact{Label: "Complain to", Value: route.Authority})
 	}
+	v.Saved = an.OverchargeAll
 	v.Speech = v.Headline + " " + v.Steps[0]
 	return v
 }

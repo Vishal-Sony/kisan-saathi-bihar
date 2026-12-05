@@ -1,0 +1,47 @@
+{{define "content"}}
+{{$p := .Profile}}{{with .Body}}
+<div class="page-head">
+  <div>
+    <h1>Namaste! Your {{$p.CropName}} farm in {{$p.District}}</h1>
+    <p class="lead">{{$p.Acres}} acres · {{if eq $p.Zone "north"}}north Bihar (flood-prone){{else}}south Bihar (drought-prone){{end}}</p>
+  </div>
+  <a class="btn btn-ghost" href="/profile">{{template "icon-place"}} Change farm</a>
+</div>
+
+<div class="grid grid-4 reveal">
+  <div class="card stat stat-good"><span class="label">Money protected</span><span class="value">{{rupees .Saved}}</span><span class="note">from {{.Checks}} check{{if ne .Checks 1}}s{{end}}</span></div>
+  <div class="card stat"><span class="label">Government MSP</span><span class="value">{{rupees .MSP}}</span><span class="note">per quintal</span></div>
+  <div class="card stat stat-bad"><span class="label">Traders pay less by</span><span class="value">{{rupees .Gap}}</span><span class="note">per quintal (typical)</span></div>
+  <div class="card stat"><span class="label">PACS buying {{$p.CropName}}?</span><span class="value">{{$open := false}}{{range .Months}}{{if and .Current .Open}}{{$open = true}}{{end}}{{end}}{{if $open}}Yes, now{{else if .PACS}}Not now{{else}}No{{end}}</span><span class="note">{{if .PACS}}see calendar below{{else}}sell to the best trader{{end}}</span></div>
+</div>
+
+<h2 class="section-title">What do you need today?</h2>
+{{template "tiles" .Tiles}}
+
+<div class="grid grid-3 reveal mt">
+  {{with .Prices}}<section class="card"><h2>{{template "icon-chart"}} Fair price</h2><p class="muted">What traders usually pay vs the government MSP.</p>{{template "chart" .}}<a class="btn btn-ghost" href="/sell">Check an offer {{template "icon-arrow"}}</a></section>{{end}}
+
+  <section class="card"><h2>{{template "icon-weather"}} Pest risk today</h2>
+    {{with .Weather}}<div class="wx"><div class="stat"><span class="label">Humidity</span><span class="value">{{num .HumidityPct}}%</span></div><div class="stat"><span class="label">Rain, 3 days</span><span class="value">{{num .Rain3DaysMM}} mm</span></div></div>{{else}}<p class="muted">Weather is unavailable right now.</p>{{end}}
+    {{range .Risks}}<div class="risk"><span class="pill {{if .High}}pill-high{{else}}pill-low{{end}}">{{if .High}}High{{else}}Low{{end}}</span><strong>{{.Name}}</strong><span class="muted">{{.Reason}}</span></div>{{end}}
+    <a class="btn btn-ghost" href="/pests">Check my crop {{template "icon-arrow"}}</a>
+  </section>
+
+  <section class="card"><h2>{{template "icon-calendar"}} When PACS buys {{$p.CropName}}</h2>
+    {{if .PACS}}<div class="months">{{range .Months}}<span class="m{{if .Open}} m-open{{end}}{{if .Current}} m-now{{end}}">{{.Label}}</span>{{end}}</div>
+    <div class="legend"><span><span class="dot dot-open"></span>PACS buys at MSP</span><span><span class="dot dot-now"></span>This month</span></div>
+    {{else}}<p>PACS does not buy {{$p.CropName}} in Bihar. Compare traders and never sell below the local price.</p>{{end}}
+  </section>
+
+  {{if .Inputs}}<section class="card"><h2>{{template "icon-inputs"}} Inputs for {{$p.Acres}} acres</h2><p class="muted">Legal price and how much your field needs this season.</p>
+    <dl class="facts">{{range .Inputs}}<dt>{{.Name}}</dt><dd>{{num .Bags}} bags · max {{rupees .MRP}}</dd>{{end}}</dl>
+    <a class="btn btn-ghost mt" href="/inputs">Check before I pay {{template "icon-arrow"}}</a></section>{{end}}
+
+  <section class="card span-2"><h2>{{template "icon-history"}} Recent checks</h2>
+    {{if .Recent}}<ul class="list">{{range .Recent}}<li><span class="lvl lvl-{{.Level}}" aria-label="{{.Level}}"></span><span><strong>{{moduleLabel .Module}}</strong> · {{.Headline}}</span><span class="muted">{{.At.Format "2 Jan"}}</span></li>{{end}}</ul>
+    <a class="btn btn-ghost" href="/history">See all history {{template "icon-arrow"}}</a>
+    {{else}}<div class="empty">{{template "icon-shield"}}<p>No checks yet. Your results and the money you protect will show here.</p></div>{{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

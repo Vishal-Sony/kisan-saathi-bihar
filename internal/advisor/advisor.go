@@ -61,6 +61,7 @@ type Verdict struct {
 	Speech   string // short spoken version for read-aloud and phone calls
 	Source   string // "ai" when refined by the model, "rules" when using the rule fallback
 	Next     []Link
+	Saved    float64 // ₹ the farmer avoids losing by following the advice (0 if not money-related)
 }
 
 // Meta describes a module for navigation.

@@ -13,7 +13,9 @@ import (
 	"time"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/history"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/weather"
 )
 
 const maxFormBytes = 64 << 10 // 64 KB is far more than any of our forms need
@@ -36,6 +38,8 @@ type Server struct {
 	caller     CallBacker // nil disables call-back
 	callLimit  *limiter
 	askLimit   *rateLimiter
+	history    history.Store    // nil disables history
+	weather    weather.Provider // nil hides weather on the dashboard
 }
 
 // Options configures a Server.
@@ -48,6 +52,8 @@ type Options struct {
 	Forms      fs.FS            // module form templates; defaults to the embedded templates
 	Routes     []Registrar      // extra route groups, e.g. the phone channel
 	CallBacker CallBacker       // places free calls to farmers; nil disables the feature
+	History    history.Store    // stores past checks; nil disables history
+	Weather    weather.Provider // dashboard weather; nil hides it
 }
 
 // callWindow is the minimum gap between call-backs to the same number or from the same visitor.
@@ -63,7 +69,8 @@ type Registrar interface {
 
 // NewServer parses templates once and indexes the advisors.
 func NewServer(o Options) (*Server, error) {
-	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now, routes: o.Routes, caller: o.CallBacker}
+	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now, routes: o.Routes, caller: o.CallBacker,
+		history: o.History, weather: o.Weather}
 	if s.now == nil {
 		s.now = time.Now
 	}
@@ -97,6 +104,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /offline-rules.json", s.handleOfflineRules)
 	mux.HandleFunc("GET /profile", s.handleProfileForm)
 	mux.HandleFunc("POST /profile", s.handleProfileSave)
+	mux.HandleFunc("GET /history", s.handleHistory)
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/static/favicon.svg", http.StatusMovedPermanently)
+	})
 	mux.HandleFunc("GET /callback", s.handleCallbackForm)
 	mux.HandleFunc("POST /callback", s.handleCallbackSubmit)
 	static, _ := fs.Sub(staticFS, "static") // static is embedded at build time, so Sub cannot fail
@@ -116,12 +127,12 @@ type tile struct {
 	StageClass string
 }
 
-func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
+func (s *Server) tiles() []tile {
 	tiles := make([]tile, 0, len(s.metas))
 	for _, m := range s.metas {
 		tiles = append(tiles, tile{Meta: m, StageClass: strings.ToLower(m.Stage)})
 	}
-	s.render(w, r, http.StatusOK, "home", "Home", tiles)
+	return tiles
 }
 
 // module maps the request path ("/sell") to a registered advisor.
@@ -171,6 +182,7 @@ func (s *Server) handleModuleSubmit(w http.ResponseWriter, r *http.Request) {
 		s.log.Error("advisor failed", "module", name, "err", err)
 		s.renderError(w, r, http.StatusInternalServerError, "Something went wrong", "We could not check this right now. Please try again or talk to a person.", "/"+name)
 	default:
+		s.record(w, r, v)
 		s.render(w, r, http.StatusOK, "result", v.Headline, v)
 	}
 }

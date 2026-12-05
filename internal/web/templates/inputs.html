@@ -3,7 +3,7 @@
 <p class="lead">Before you pay, check the price and the warning signs of fake or black-market inputs.</p>
 {{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
 {{$v := .Body.Values}}{{$fresh := not ($v.Get "product")}}
-<form method="post" action="/inputs">
+<form class="card" method="post" action="/inputs">
   <fieldset>
     <legend>What are you buying?</legend>
     <div class="choices">

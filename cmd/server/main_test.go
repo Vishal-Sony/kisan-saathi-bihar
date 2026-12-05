@@ -25,7 +25,7 @@ func TestWiringWithoutKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := newHandler(cfg, st, []advisor.Advisor{}, refiner, log)
+	h, err := newHandler(cfg, st, []advisor.Advisor{}, refiner, log, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

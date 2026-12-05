@@ -129,7 +129,7 @@ func TestModuleSubmitRendersVerdict(t *testing.T) {
 	h := newTestServer(t)
 	ck := profileCookieFor(t, h)
 	rec := do(h, "POST", "/stub", "price=10", ck)
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "Sell later in Gaya") || !strings.Contains(rec.Body.String(), "<svg class=\"chart\"") {
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "Sell later in Gaya") || !strings.Contains(rec.Body.String(), `class="bars"`) {
 		t.Fatalf("verdict page: %d", rec.Code)
 	}
 }

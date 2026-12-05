@@ -17,6 +17,7 @@ import (
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/sellsmart"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/config"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/history"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/voice"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/weather"
@@ -47,12 +48,17 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	wx := weather.NewOpenMeteo()
 	advisors := []advisor.Advisor{
 		inputcheck.New(st, refiner),
-		pestwatch.New(st, refiner, weather.NewOpenMeteo(), log),
+		pestwatch.New(st, refiner, wx, log),
 		sellsmart.New(st, refiner),
 	}
-	handler, err := newHandler(cfg, st, advisors, refiner, log)
+	hist, err := history.Open(cfg.HistoryFile)
+	if err != nil {
+		return err
+	}
+	handler, err := newHandler(cfg, st, advisors, refiner, log, hist, wx)
 	if err != nil {
 		return err
 	}
@@ -75,13 +81,15 @@ func newRefiner(ctx context.Context, cfg config.Config, log *slog.Logger) (advis
 }
 
 // newHandler builds the web app and mounts the phone channel on it.
-func newHandler(cfg config.Config, st *store.Store, advisors []advisor.Advisor, refiner advisor.Refiner, log *slog.Logger) (http.Handler, error) {
+func newHandler(cfg config.Config, st *store.Store, advisors []advisor.Advisor, refiner advisor.Refiner, log *slog.Logger,
+	hist history.Store, wx weather.Provider) (http.Handler, error) {
 	if cfg.TwilioAuthToken == "" || cfg.PublicURL == "" {
 		log.Warn("TWILIO_AUTH_TOKEN or PUBLIC_URL not set: phone calls will be rejected")
 	}
 	phone := voice.New(voice.Options{Advisors: advisors, Store: st, AI: refiner.Client, AuthToken: cfg.TwilioAuthToken,
 		PublicURL: cfg.PublicURL, AgentPhone: cfg.AgentPhone, Log: log, KeyFallback: cfg.VoiceKeyFallback})
-	opts := web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone, Routes: []web.Registrar{phone}}
+	opts := web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone, Routes: []web.Registrar{phone},
+		History: hist, Weather: wx}
 	if cfg.CallBackEnabled() {
 		opts.CallBacker = voice.NewTwilioCaller(cfg.TwilioSID, cfg.TwilioAuthToken, cfg.TwilioNumber, phone.IncomingURL())
 	}

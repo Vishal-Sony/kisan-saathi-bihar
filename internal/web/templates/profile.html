@@ -2,7 +2,7 @@
 <h1>About your farm</h1>
 <p class="lead">We use this to give advice for your district and crop. It stays on your phone.</p>
 {{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
-<form method="post" action="/profile">
+<form class="card" method="post" action="/profile">
   <input type="hidden" name="next" value="{{.Body.Next}}">
   <div class="field">
     <label for="district">Your district</label>

@@ -79,3 +79,37 @@ func Analyze(in Input, crop string, pests []store.Pest, wx *weather.Forecast) An
 func humid(p *store.Pest, wx *weather.Forecast) bool {
 	return wx != nil && p.MinHumidity > 0 && wx.HumidityPct >= p.MinHumidity
 }
+
+// Risk is how likely a pest is to strike today, for the dashboard.
+type Risk struct {
+	Name   string
+	High   bool
+	Reason string
+}
+
+// RiskToday lists the pests and diseases of a crop, with weather-driven ones
+// flagged high when today's humidity favours them. Deficiencies are excluded.
+func RiskToday(crop string, pests []store.Pest, wx *weather.Forecast) []Risk {
+	var out []Risk
+	for i := range pests {
+		p := &pests[i]
+		if !p.IsPest || !slices.Contains(p.Crops, crop) {
+			continue
+		}
+		r := Risk{Name: p.Name, Reason: "Check your field once a week."}
+		if humid(p, wx) {
+			r.High, r.Reason = true, "Humid weather helps it spread. Check your field today."
+		}
+		out = append(out, r)
+	}
+	slices.SortStableFunc(out, func(a, b Risk) int {
+		switch {
+		case a.High && !b.High:
+			return -1
+		case b.High && !a.High:
+			return 1
+		}
+		return 0
+	})
+	return out
+}

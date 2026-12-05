@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{.Title}} · Kisan Saathi</title>
 <meta name="description" content="Kisan Saathi helps Bihar farmers get a fair deal at every stage: buying inputs, protecting crops and selling the harvest.">
 <meta name="theme-color" content="#0e3b2e">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/static/fonts/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/tokens.css">
 <link rel="stylesheet" href="/static/app.css">
@@ -13,22 +14,44 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <div class="top-inner">
-    <a class="brand" href="/">kisan saathi.</a>
-    {{with .Profile}}<span class="who">{{.District}} · {{.CropName}} · <a href="/profile">change</a></span>{{end}}
-  </div>
-</header>
-<main id="main">
+<div class="shell">
+  <aside class="sidebar" aria-label="Main">
+    <a class="brand" href="/">{{template "icon-mark"}} kisan saathi.</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/" {{if or (eq .Active "dashboard") (eq .Active "home")}}aria-current="page"{{end}}>{{template "icon-dashboard"}} Dashboard</a>
+      <span class="group">Crop cycle</span>
+      <a href="/inputs" {{if eq .Active "inputs"}}aria-current="page"{{end}}>{{template "icon-inputs"}} Buy genuine inputs</a>
+      <a href="/pests" {{if eq .Active "pests"}}aria-current="page"{{end}}>{{template "icon-pests"}} Protect your crop</a>
+      <a href="/sell" {{if eq .Active "sell"}}aria-current="page"{{end}}>{{template "icon-sell"}} Sell at a fair price</a>
+      <span class="group">You</span>
+      <a href="/history" {{if eq .Active "history"}}aria-current="page"{{end}}>{{template "icon-history"}} History</a>
+      <a href="/profile" {{if eq .Active "profile"}}aria-current="page"{{end}}>{{template "icon-place"}} {{with .Profile}}{{.District}} · {{.CropName}}{{else}}Your farm{{end}}</a>
+    </nav>
+    <div class="bottom">
+      <a class="btn btn-sun" href="/callback">{{template "icon-callback"}} Free call</a>
+      <a class="btn btn-ghost" href="tel:{{.AgentPhone}}">{{template "icon-agent"}} Talk to a person</a>
+    </div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <a class="brand" href="/">{{template "icon-mark"}} kisan saathi.</a>
+      <span class="spacer"></span>
+      <a class="chip" href="/profile">{{template "icon-place"}}{{with .Profile}}{{.District}}{{else}}Your farm{{end}}</a>
+      <a class="icon-btn" href="/callback" aria-label="Free call">{{template "icon-callback"}}</a>
+      <a class="icon-btn" href="tel:{{.AgentPhone}}" aria-label="Talk to a person">{{template "icon-agent"}}</a>
+    </header>
+    <main id="main" class="reveal">
 {{template "content" .}}
-</main>
-<div class="helpbar" role="region" aria-label="Help">
-  <div class="helpbar-inner">
-    <button type="button" class="btn btn-ghost" id="read-aloud" hidden>{{template "icon-speaker"}} Read aloud</button>
-    <a class="btn btn-ghost" href="/callback">{{template "icon-phone"}} Free call</a>
-    <a class="btn" href="tel:{{.AgentPhone}}">{{template "icon-phone"}} Talk to a person</a>
+      <p class="footer-note">Prices are indicative. Always confirm with your local agriculture office.</p>
+    </main>
   </div>
 </div>
-<footer class="muted">Prices are indicative. Always confirm with your local agriculture office.</footer>
+<nav class="tabbar" aria-label="Sections">
+  <a class="tab" href="/" {{if or (eq .Active "dashboard") (eq .Active "home")}}aria-current="page"{{end}}>{{template "icon-dashboard"}}Home</a>
+  <a class="tab" href="/inputs" {{if eq .Active "inputs"}}aria-current="page"{{end}}>{{template "icon-inputs"}}Inputs</a>
+  <a class="tab" href="/pests" {{if eq .Active "pests"}}aria-current="page"{{end}}>{{template "icon-pests"}}Pests</a>
+  <a class="tab" href="/sell" {{if eq .Active "sell"}}aria-current="page"{{end}}>{{template "icon-sell"}}Sell</a>
+  <a class="tab" href="/history" {{if eq .Active "history"}}aria-current="page"{{end}}>{{template "icon-history"}}History</a>
+</nav>
 </body>
 </html>{{end}}

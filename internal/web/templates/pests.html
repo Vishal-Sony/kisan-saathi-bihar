@@ -3,7 +3,7 @@
 <p class="lead">Tick what you see on your {{.Profile.CropName}}. We check it with your local weather.</p>
 {{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
 {{$v := .Body.Values}}
-<form method="post" action="/pests">
+<form class="card" method="post" action="/pests">
   <fieldset>
     <legend>What do you see?</legend>
     <div class="choices choices-pics">

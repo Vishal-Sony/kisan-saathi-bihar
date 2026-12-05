@@ -3,6 +3,7 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -22,6 +23,9 @@ type Config struct {
 	// VoiceKeyFallback accepts the secret call key when Twilio's signature header is missing.
 	// Needed on Render, where the header was observed not to arrive. Default on.
 	VoiceKeyFallback bool
+	// HistoryFile is where past checks are appended. Render's free disk is ephemeral,
+	// so history lasts until the next deploy there; production would use a database.
+	HistoryFile string
 }
 
 // CallBackEnabled reports whether outbound call-backs can be placed.
@@ -42,6 +46,7 @@ func Load() Config {
 		TwilioSID:        env("TWILIO_ACCOUNT_SID", ""),
 		TwilioNumber:     env("TWILIO_NUMBER", ""),
 		VoiceKeyFallback: env("VOICE_KEY_FALLBACK", "true") != "false",
+		HistoryFile:      env("HISTORY_FILE", filepath.Join(os.TempDir(), "kisan-saathi-history.jsonl")),
 	}
 }
 

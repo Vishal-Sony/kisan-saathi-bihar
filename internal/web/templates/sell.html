@@ -3,7 +3,7 @@
 <p class="lead">Tell us the trader's offer. We compare it with the government MSP and your local price.</p>
 {{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
 {{$v := .Body.Values}}{{$crop := or ($v.Get "crop") .Profile.Crop}}
-<form method="post" action="/sell" data-offline="sell" data-zone="{{.Profile.Zone}}">
+<form class="card" method="post" action="/sell" data-offline="sell" data-zone="{{.Profile.Zone}}">
   <fieldset>
     <legend>Crop</legend>
     <div class="choices">
@@ -31,7 +31,7 @@
   </fieldset>
   <button class="btn" type="submit">Check this offer</button>
 </form>
-<section id="offline-result" hidden aria-live="polite">
+<section id="offline-result" class="card" hidden aria-live="polite">
   <span class="badge badge-warn">Offline estimate</span>
   <h2></h2>
   <p></p>

@@ -3,6 +3,7 @@ package sellsmart
 import (
 	"context"
 	"fmt"
+	"math"
 	"net/url"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
@@ -145,6 +146,21 @@ func buildVerdict(in Input, ref Reference, an Analysis, register string) advisor
 			v.Steps = v.Steps[:3]
 		}
 	}
+	v.Saved = saved(in, ref, an)
 	v.Speech = v.Headline + " " + v.Steps[0]
 	return v
+}
+
+// saved is the money the farmer keeps by following the decision instead of taking the offer.
+func saved(in Input, ref Reference, an Analysis) float64 {
+	s := an.ExcessCutRupees
+	switch an.Decision {
+	case SellPACS:
+		s += an.GapTotal
+	case StoreWait:
+		s += an.GapTotal - an.WaitLossTotal
+	case Negotiate:
+		s += (ref.LocalPrice - in.Offer) * in.Quintals
+	}
+	return math.Max(0, s)
 }

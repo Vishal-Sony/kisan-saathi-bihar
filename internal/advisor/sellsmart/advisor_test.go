@@ -95,3 +95,12 @@ func TestParseInputRejectsBadValues(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedMoney(t *testing.T) {
+	a := newAdvisor(t)
+	pacs, _ := a.Handle(context.Background(), advisor.FarmerContext{Zone: advisor.South, Crop: "paddy", Month: time.December}, form("quintals", "20", "offer", "1950"))
+	fair, _ := a.Handle(context.Background(), advisor.FarmerContext{Zone: advisor.South, Crop: "wheat", Month: time.May}, form("quintals", "10", "offer", "2425"))
+	if pacs.Saved != 8380 || fair.Saved != 0 {
+		t.Fatalf("pacs saved %v, fair saved %v", pacs.Saved, fair.Saved)
+	}
+}

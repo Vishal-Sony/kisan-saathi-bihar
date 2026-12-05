@@ -56,3 +56,22 @@ func TestWeatherFlags(t *testing.T) {
 		t.Fatalf("wet %+v dry %+v none %+v", wet, dry, none)
 	}
 }
+
+func TestRiskToday(t *testing.T) {
+	humid := RiskToday("paddy", pests(t), &weather.Forecast{HumidityPct: 90})
+	dry := RiskToday("paddy", pests(t), &weather.Forecast{HumidityPct: 30})
+	if len(humid) == 0 || !humid[0].High {
+		t.Fatalf("humid weather should put a high risk first: %+v", humid)
+	}
+	for _, r := range dry {
+		if r.High {
+			t.Fatalf("dry weather should not flag %s", r.Name)
+		}
+		if r.Name == "Lack of nitrogen (not a pest)" {
+			t.Fatal("deficiencies are not pest risks")
+		}
+	}
+	if none := RiskToday("paddy", pests(t), nil); len(none) == 0 || none[0].High {
+		t.Fatalf("no weather: list without alarms, got %+v", none)
+	}
+}

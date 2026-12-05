@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
 )
@@ -21,13 +22,12 @@ var staticFS embed.FS
 
 // page is the data every template receives.
 type page struct {
+	Active     string // page name, for highlighting navigation
 	Title      string
 	Profile    *Profile
 	AgentPhone string
 	Body       any
 }
-
-const chartRow = 44 // vertical space per bar in the SVG chart
 
 var funcs = template.FuncMap{
 	"levelText": func(l advisor.Level) string {
@@ -41,10 +41,10 @@ var funcs = template.FuncMap{
 		}
 	},
 	"hasValue":    func(v url.Values, key, want string) bool { return slices.Contains(v[key], want) },
-	"chartHeight": func(c *advisor.Chart) int { return len(c.Bars) * chartRow },
-	"barTextY":    func(i int) int { return i*chartRow + 14 },
-	"barY":        func(i int) int { return i*chartRow + 20 },
-	"barWidth":    func(pct int) float64 { return float64(pct) * 3.2 }, // viewBox is 320 wide
+	"rupees":      advisor.Rupees,
+	"moduleLabel": moduleLabel,
+	"pct":         func(v float64) string { return strconv.FormatFloat(v, 'f', 0, 64) + "%" },
+	"num":         func(v float64) string { return strconv.FormatFloat(v, 'f', 0, 64) },
 }
 
 // loadTemplates parses the shared layout once per page so each page can define "content".
@@ -63,7 +63,7 @@ func loadTemplates(forms fs.FS, names []string) (map[string]*template.Template, 
 		pages[name] = t
 		return nil
 	}
-	for _, name := range []string{"home", "profile", "result", "error", "callback"} {
+	for _, name := range []string{"home", "dashboard", "history", "profile", "result", "error", "callback"} {
 		if err := parse(templateFS, name, "templates/"+name+".html"); err != nil {
 			return nil, err
 		}
@@ -85,7 +85,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name
 		return
 	}
 	var buf bytes.Buffer
-	data := page{Title: title, Profile: s.profileFrom(r), AgentPhone: s.agentPhone, Body: body}
+	data := page{Active: name, Title: title, Profile: s.profileFrom(r), AgentPhone: s.agentPhone, Body: body}
 	if err := t.ExecuteTemplate(&buf, "layout", data); err != nil {
 		s.log.Error("render template", "name", name, "err", err)
 		http.Error(w, "Something went wrong.", http.StatusInternalServerError)

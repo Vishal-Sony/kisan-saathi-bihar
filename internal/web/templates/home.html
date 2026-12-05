@@ -1,23 +1,11 @@
 {{define "content"}}
-<div class="hero-art">{{template "icon-sun"}}</div>
-<h1>A fair deal at every stage.</h1>
-<p class="lead">From seed to sale. Pick what you need help with today.</p>
-{{if not .Profile}}<p><a class="btn" href="/profile">Tell us about your farm first</a></p>{{end}}
-<ul class="tiles">
-{{range .Body}}
-  <li><a class="tile tile-{{.StageClass}}" href="/{{.Name}}">
-    {{if eq .Icon "sell"}}{{template "icon-sell"}}{{else if eq .Icon "inputs"}}{{template "icon-inputs"}}{{else}}{{template "icon-pests"}}{{end}}
-    <span class="stage">{{.Stage}}</span>
-    <span class="title">{{.Title}}</span>
-    <span>{{.Blurb}}</span>
-  </a></li>
-{{else}}
-  <li class="muted">Modules are loading. Please check back soon.</li>
-{{end}}
-</ul>
-<section class="callout">
-  <h2>No data or no balance?</h2>
-  <p>Our assistant can call you for free. Ask by voice, or say AGENT to talk to a person.</p>
-  <a class="btn" href="/callback">{{template "icon-phone"}} Call me for free</a>
+<section class="hero">
+  <div>
+    <h1>A fair deal at every stage.</h1>
+    <p>From seed to sale: check input prices, catch pests early and sell at the right price. Built for Bihar's farmers.</p>
+    <div class="actions"><a class="btn btn-sun" href="/profile">Tell us about your farm {{template "icon-arrow"}}</a></div>
+  </div>
+  <div class="art">{{template "icon-sprout"}}</div>
 </section>
+{{template "tiles" .Body}}
 {{end}}
