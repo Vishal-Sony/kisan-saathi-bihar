@@ -2,41 +2,82 @@
 
 ![ci](https://github.com/Vishal-Sony/kisan-saathi-bihar/actions/workflows/ci.yml/badge.svg)
 
-**Live app:** https://kisan-saathi-bihar.onrender.com · **Phone line:** _set up in P4_
+**Live app:** https://kisan-saathi-bihar.onrender.com · **Phone:** tap *Call me for free* in the app and the assistant calls you
 
-Every season, a farmer in Bihar makes hundreds of decisions with incomplete information: what to buy, when to act, who to sell to, and at what price. Kisan Saathi is an AI assistant that gives the farmer the **fair reference point** for each decision, from **their own context**, and turns it into a short plan they can act on today. It works on basic smartphones and patchy internet, reads its advice aloud, and connects to a human whenever the farmer asks.
+Every season, a farmer in Bihar makes hundreds of decisions with incomplete information: what to buy, what's wrong with the crop, who to sell to, and at what price. Kisan Saathi is an AI assistant that gives the farmer the **fair reference point** for each decision, works it out from **their own context**, and turns it into a short plan they can act on today. It runs on basic smartphones and patchy internet, reads its advice aloud, calls farmers who have no data or balance, and connects to a human whenever they ask.
 
 ## Chosen Vertical
-**AgriTech Bihar: Empowering Farmers Through Technology.** Persona: a smallholder farmer in Bihar (≈91% of holdings are under 1 hectare) with a basic smartphone, patchy internet, and little time or money to waste. We cover the crop cycle **from seed to sale**, with one module per stage:
+**AgriTech Bihar: Empowering Farmers Through Technology.**
 
-| Stage (brief) | Module | Decision it makes |
-|---|---|---|
-| Sourcing | Input Check | Is this seed/fertiliser/pesticide genuine, and is the price legal? |
-| Growing | Pest Watch | What is attacking my crop, is it worth acting, and what is the cheapest fix? |
-| Selling | SellSmart | Sell to this trader now, store, or sell to the PACS at MSP? |
+**Persona:** a smallholder farmer in Bihar. About 91% of holdings are under one hectare. The farmer has a basic smartphone (or only a keypad phone), patchy internet in the field, and no money to waste.
+
+We cover the crop cycle **from seed to sale**, with one module per stage of the brief:
+
+| Stage (brief) | Module | Decision it makes | Malpractice it fights |
+|---|---|---|---|
+| **Sourcing**: buying seeds and inputs | **Buy genuine inputs** (`/inputs`) | Is this seed/fertiliser/pesticide genuine, fairly priced, and the right quantity? | Urea black-marketed at ~2× MRP, forced bundling, fake/spurious inputs |
+| **Growing**: pests and disease | **Protect your crop** (`/pests`) | What is attacking the crop, is it worth acting, and what's the cheapest safe fix given today's weather? | Wasted money on the wrong pesticide; fall armyworm losses in maize |
+| **Selling**: fair pricing, sales | **Sell at a fair price** (`/sell`) | Sell to this trader now, store, or sell to the PACS at MSP? Is the moisture weight cut fair? | Village traders paying ₹350–450/qtl below MSP; excess moisture deductions |
+
+The goals from the brief are **cheaper** (no overpaying for inputs, no needless pesticide), **faster** (an answer in seconds, by voice too), **healthier** (catching pests early) and **more profitable** (MSP instead of distress sales).
 
 ## Approach and Logic
-_To be completed with the modules._ Core idea: **rules first, AI second.** Deterministic Go rules compute the facts from our reference data (for example, the gap between a trader's offer and the MSP). Gemini then makes and explains the decision using the farmer's context. The AI may only write the words. Levels and numbers always come from the rules, so the advice can't contain invented prices. If the AI or the network fails, the farmer still gets the rule-based answer.
+**1. Context first.** Each farmer has a profile: district (which gives the zone, flood-prone north or drought-prone south, and coordinates for weather), crop and acres. Every decision also uses the **current month** and, for pests, **live local weather**. The same question gets different answers in different contexts, and the tests prove it (`context_test`-style tests in every module):
+- The same ₹2,000 paddy offer gives *"PACS buys at MSP now"* in December, *"store and sell to PACS next month"* in October, and *"try other buyers"* in June. Maize, which the PACS does not buy, gets different advice again.
+- Six bags of urea is over-buying for 1 acre but fine for 4 acres, and a sowing-peak black-market warning appears only in Jun–Jul and Nov–Dec.
+- The same pest symptoms are "watch closely" in dry weather but "act now, but spray after the rain" in humid, rainy weather. Yellow leaves point to aphids on wheat and to brown planthopper on paddy.
+
+**2. Rules compute, AI explains.** Deterministic Go rules (`internal/advisor/*/rules.go`) compute every number and the decision level from reference data with sources. Gemini then receives the farmer's context, the facts and the rule decision, and writes a plain-English headline, up to 3 action steps and a short spoken version. **The AI can only change words.** Levels and numbers are always taken from the rules (`advisor.Refiner`, tested), so a farmer never sees an invented price.
+
+**3. Always an answer.** If Gemini is slow (6 s timeout), down, or returns bad JSON, the farmer gets the rule-based verdict. If the weather service is down, pest advice still works. With no network at all, the cached app estimates SellSmart on the phone itself.
+
+**4. People and phones, not just screens.** On any page farmers can tap *Read aloud*, *Talk to a person* or *Free call*. On the phone channel they speak freely (Gemini turns speech into form fields, with a keyword fallback), hear the same advice as the web app, and say "agent" at any point to reach a human.
 
 ## How It Works
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams of the system, data model, web flow and phone flow.
+```
+Browser (basic phone)        Phone call (any phone)
+  server-rendered HTML         Twilio speech in/out, call-back
+          │                              │
+          ▼                              ▼
+  internal/web  ──────────────  internal/voice
+          │   same advisors, same verdicts   │
+          ▼                                  ▼
+  internal/advisor/{inputcheck, pestwatch, sellsmart}
+     ParseInput → rules.Analyze (pure) → Verdict → Refiner (Gemini, rule fallback)
+          │                │                         │
+  internal/store     internal/weather          internal/ai
+  embedded, validated   Open-Meteo, cached     Gemini client + fake for tests
+  reference data        3 s timeout
+```
+- **Web:** pages are server-rendered with `html/template`, need no JavaScript, weigh under 50 KB, and use one design-token file (`static/tokens.css`). A small script adds read-aloud (the phone's own speech engine, which works offline) and a service worker for offline use.
+- **Phone:** `/voice/*` Twilio webhooks. *Call me for free* places an outbound call (Indian mobile validation, per-number and per-visitor rate limits). Requests are verified by Twilio signature or by a secret key in the webhook URL.
+- **Security:** strict CSP and security headers, 64 KB body limit, validation of every input, a cookie-only profile (no PII stored), secrets only from the environment, and a distroless non-root container.
+- **Testing:** table-driven tests for every rule, context tests per module, handler tests with `httptest`, a fake AI and fake weather, and Twilio's published signature example. CI runs `gofmt`, `go vet` and `go test -race` on every push.
+
+Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Assumptions
-- Prices (MSP, trader price bands, input MRPs) are **indicative seed data** with a source and date on every row (`internal/store/data/seed.json`). They are not live feeds.
-- _More to be added as modules land._
+- **Prices are indicative seed data, not live feeds.** Every row has a source and date (`internal/store/data/seed.json`):
+  - MSP 2025-26: paddy ₹2,369, maize ₹2,400, wheat ₹2,425 per quintal
+  - Urea ₹266.50 per 45 kg bag (₹242 + neem coating + taxes); DAP ₹1,350 per 50 kg bag
+  - Village trader price bands, set ₹350–450 below MSP per NCAER/press reports
+- **Other figures are indicative too:** fertiliser doses per acre, storage-loss rates, moisture standards (FCI) and the deduction rate of 1 kg/qtl per extra point. PACS windows are paddy Nov–Feb and wheat Apr–Jun. Maize has no PACS procurement.
+- **Pest guidance is general.** It is drawn from ICAR/state advisories. We name no chemical doses and always route chemical decisions to the local KVK.
+- **The farmer knows their district and crop.** On calls, if the district is missed, we use Patna and say so.
+- **The project is in English** as the brief requires; read-aloud uses an Indian English voice. Hindi and Bhojpuri are next.
+- **Telephony demo limits:** Twilio trial numbers can only call verified numbers. Production would use an Indian toll-free or missed-call number.
 
 ## Run locally
 ```sh
-cp .env.example .env   # add GEMINI_API_KEY (optional: without it the app uses rule-based advice)
-set -a; . ./.env; set +a
-go run ./cmd/server    # http://localhost:8080
+cp .env.example .env   # GEMINI_API_KEY optional: without it the app uses rule-based advice
+scripts/dev.sh         # http://localhost:8090, rebuilds on save
 ```
 
 ## Test
 ```sh
 go vet ./... && go test ./...
 ```
-Tests use a fake AI client, so they need no key or network.
+Tests use a fake AI client, fake weather and fake Twilio, so they need no keys or network.
 
 ## Credits
 Heading font: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) (SIL Open Font License). Licensed MIT.
