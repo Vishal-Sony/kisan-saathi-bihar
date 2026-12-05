@@ -147,3 +147,14 @@ func TestBodyLimit(t *testing.T) {
 		t.Fatalf("want 400 for oversized body, got %d", rec.Code)
 	}
 }
+
+func TestOfflineAssets(t *testing.T) {
+	h := newTestServer(t)
+	rec := do(h, "GET", "/offline-rules.json", "")
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"paddy":2369`) {
+		t.Fatalf("offline rules: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(h, "GET", "/sw.js", ""); rec.Code != 200 || !strings.Contains(rec.Header().Get("Content-Type"), "javascript") {
+		t.Fatalf("service worker: %d %s", rec.Code, rec.Header().Get("Content-Type"))
+	}
+}
