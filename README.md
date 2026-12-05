@@ -2,7 +2,7 @@
 
 ![ci](https://github.com/Vishal-Sony/kisan-saathi-bihar/actions/workflows/ci.yml/badge.svg)
 
-**Live app:** _deploying_ · **Phone line:** _set up in P4_
+**Live app:** https://kisan-saathi-bihar.onrender.com · **Phone line:** _set up in P4_
 
 Every season, a farmer in Bihar makes hundreds of decisions with incomplete information: what to buy, when to act, who to sell to, and at what price. Kisan Saathi is an AI assistant that gives the farmer the **fair reference point** for each decision, from **their own context**, and turns it into a short plan they can act on today. It works on basic smartphones and patchy internet, reads its advice aloud, and connects to a human whenever the farmer asks.
 
