@@ -4,7 +4,7 @@
 set -u
 cd "$(dirname "$0")/.."
 [ -f .env ] && { set -a; . ./.env; set +a; }
-export PORT="${PORT:-8080}"
+export PORT="${PORT:-8090}"  # 8080 is often taken by other local apps
 bin="$(mktemp -d)/server"
 pid=""
 
