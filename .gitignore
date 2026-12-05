@@ -1,0 +1,14 @@
+# secrets
+.env
+# internal planning notes and agent config: local only, not part of the submission
+CLAUDE.md
+HACKATHON.md
+PLAN.md
+RESEARCH.md
+PROBLEM.md
+EVALUATION.md
+.claude/
+# build output
+/bin/
+*.db
+.DS_Store
