@@ -18,6 +18,7 @@ import (
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/config"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/voice"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/weather"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/web"
 )
@@ -58,7 +59,13 @@ func run(log *slog.Logger) error {
 		pestwatch.New(st, refiner, weather.NewOpenMeteo(), log),
 		sellsmart.New(st, refiner),
 	}
-	srv, err := web.NewServer(web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone})
+	if cfg.TwilioAuthToken == "" || cfg.PublicURL == "" {
+		log.Warn("TWILIO_AUTH_TOKEN or PUBLIC_URL not set: phone calls will be rejected")
+	}
+	phone := voice.New(voice.Options{Advisors: advisors, Store: st, AI: refiner.Client, AuthToken: cfg.TwilioAuthToken,
+		PublicURL: cfg.PublicURL, AgentPhone: cfg.AgentPhone, Log: log})
+	srv, err := web.NewServer(web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone,
+		Routes: []web.Registrar{phone}})
 	if err != nil {
 		return err
 	}

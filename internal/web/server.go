@@ -32,6 +32,7 @@ type Server struct {
 	log        *slog.Logger
 	agentPhone string
 	now        func() time.Time
+	routes     []Registrar
 }
 
 // Options configures a Server.
@@ -42,11 +43,17 @@ type Options struct {
 	AgentPhone string
 	Now        func() time.Time // injectable clock for tests
 	Forms      fs.FS            // module form templates; defaults to the embedded templates
+	Routes     []Registrar      // extra route groups, e.g. the phone channel
+}
+
+// Registrar adds its own routes to the server's mux.
+type Registrar interface {
+	Register(mux *http.ServeMux)
 }
 
 // NewServer parses templates once and indexes the advisors.
 func NewServer(o Options) (*Server, error) {
-	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now}
+	s := &Server{store: o.Store, advisors: map[string]advisor.Advisor{}, log: o.Log, agentPhone: o.AgentPhone, now: o.Now, routes: o.Routes}
 	if s.now == nil {
 		s.now = time.Now
 	}
@@ -83,6 +90,9 @@ func (s *Server) Handler() http.Handler {
 	for name := range s.advisors {
 		mux.HandleFunc("GET /"+name, s.handleModuleForm)
 		mux.HandleFunc("POST /"+name, s.handleModuleSubmit)
+	}
+	for _, r := range s.routes {
+		r.Register(mux)
 	}
 	return s.recoverer(securityHeaders(limitBody(mux)))
 }
