@@ -61,3 +61,46 @@ func TestValidateRejectsBadData(t *testing.T) {
 		})
 	}
 }
+
+func TestLookupsKnownAndUnknown(t *testing.T) {
+	st, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	checks := []struct {
+		name        string
+		known, miss bool
+	}{
+		{"crop", ok(st.Crop("maize")), ok(st.Crop("coffee"))},
+		{"pacs", ok(st.PACSWindow("paddy")), ok(st.PACSWindow("maize"))},
+		{"product", ok(st.Product("urea")), ok(st.Product("gold"))},
+		{"dose", ok(st.Dose("wheat", "urea")), ok(st.Dose("wheat", "pesticide"))},
+		{"complaint", ok(st.Complaint("seed")), ok(st.Complaint("tractor"))},
+	}
+	for _, c := range checks {
+		if !c.known || c.miss {
+			t.Errorf("%s: known=%v unknown=%v", c.name, c.known, c.miss)
+		}
+	}
+	if len(st.Symptoms()) == 0 || len(st.Pests()) == 0 || len(st.Products()) == 0 {
+		t.Fatal("symptoms, pests and products must load")
+	}
+}
+
+// Every symptom shown to farmers should point to at least one pest, or the picker has dead options.
+func TestEverySymptomIsUsed(t *testing.T) {
+	st, _ := Load()
+	used := map[string]bool{}
+	for _, p := range st.Pests() {
+		for _, s := range p.Symptoms {
+			used[s] = true
+		}
+	}
+	for _, s := range st.Symptoms() {
+		if !used[s.ID] {
+			t.Errorf("symptom %q is not linked to any pest", s.ID)
+		}
+	}
+}
+
+func ok[T any](_ T, found bool) bool { return found }

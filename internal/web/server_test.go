@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -153,8 +154,14 @@ func TestBodyLimit(t *testing.T) {
 func TestOfflineAssets(t *testing.T) {
 	h := newTestServer(t)
 	rec := do(h, "GET", "/offline-rules.json", "")
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"paddy":2369`) {
-		t.Fatalf("offline rules: %d %s", rec.Code, rec.Body.String())
+	var rules offlineRules
+	if err := json.Unmarshal(rec.Body.Bytes(), &rules); err != nil || rec.Code != 200 {
+		t.Fatalf("offline rules: %d %v", rec.Code, err)
+	}
+	st, _ := store.Load()
+	msp, _ := st.MSP("paddy")
+	if rules.MSP["paddy"] != msp.PerQuintal || rules.Local["paddy|north"] == 0 || rules.PACS["paddy"] != [2]int{11, 2} {
+		t.Fatalf("offline rules must mirror the store: %+v", rules)
 	}
 	if rec := do(h, "GET", "/sw.js", ""); rec.Code != 200 || !strings.Contains(rec.Header().Get("Content-Type"), "javascript") {
 		t.Fatalf("service worker: %d %s", rec.Code, rec.Header().Get("Content-Type"))

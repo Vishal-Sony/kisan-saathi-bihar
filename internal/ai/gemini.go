@@ -16,7 +16,13 @@ type Gemini struct {
 
 // NewGemini creates one shared Gemini client for the whole process.
 func NewGemini(ctx context.Context, apiKey, model string) (*Gemini, error) {
-	c, err := genai.NewClient(ctx, &genai.ClientConfig{APIKey: apiKey, Backend: genai.BackendGeminiAPI})
+	return newGemini(ctx, apiKey, model, "")
+}
+
+// newGemini allows tests to point the client at a local fake server.
+func newGemini(ctx context.Context, apiKey, model, baseURL string) (*Gemini, error) {
+	c, err := genai.NewClient(ctx, &genai.ClientConfig{APIKey: apiKey, Backend: genai.BackendGeminiAPI,
+		HTTPOptions: genai.HTTPOptions{BaseURL: baseURL}})
 	if err != nil {
 		return nil, fmt.Errorf("create gemini client: %w", err)
 	}

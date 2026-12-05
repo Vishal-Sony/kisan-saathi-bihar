@@ -43,22 +43,39 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	refiner := advisor.Refiner{Timeout: aiTimeout, Log: log}
-	if cfg.GeminiAPIKey != "" {
-		g, err := ai.NewGemini(ctx, cfg.GeminiAPIKey, cfg.GeminiModel)
-		if err != nil {
-			return err
-		}
-		refiner.Client = g
-	} else {
-		log.Warn("GEMINI_API_KEY not set: using rule-based advice only")
+	refiner, err := newRefiner(ctx, cfg, log)
+	if err != nil {
+		return err
 	}
-
 	advisors := []advisor.Advisor{
 		inputcheck.New(st, refiner),
 		pestwatch.New(st, refiner, weather.NewOpenMeteo(), log),
 		sellsmart.New(st, refiner),
 	}
+	handler, err := newHandler(cfg, st, advisors, refiner, log)
+	if err != nil {
+		return err
+	}
+	return serve(ctx, cfg.Port, handler, log)
+}
+
+// newRefiner connects Gemini when a key is configured; without one, advice is rule-based.
+func newRefiner(ctx context.Context, cfg config.Config, log *slog.Logger) (advisor.Refiner, error) {
+	r := advisor.Refiner{Timeout: aiTimeout, Log: log}
+	if cfg.GeminiAPIKey == "" {
+		log.Warn("GEMINI_API_KEY not set: using rule-based advice only")
+		return r, nil
+	}
+	g, err := ai.NewGemini(ctx, cfg.GeminiAPIKey, cfg.GeminiModel)
+	if err != nil {
+		return r, err
+	}
+	r.Client = g
+	return r, nil
+}
+
+// newHandler builds the web app and mounts the phone channel on it.
+func newHandler(cfg config.Config, st *store.Store, advisors []advisor.Advisor, refiner advisor.Refiner, log *slog.Logger) (http.Handler, error) {
 	if cfg.TwilioAuthToken == "" || cfg.PublicURL == "" {
 		log.Warn("TWILIO_AUTH_TOKEN or PUBLIC_URL not set: phone calls will be rejected")
 	}
@@ -70,12 +87,16 @@ func run(log *slog.Logger) error {
 	}
 	srv, err := web.NewServer(opts)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	return srv.Handler(), nil
+}
 
+// serve runs the HTTP server until ctx is cancelled, then shuts down gracefully.
+func serve(ctx context.Context, port string, handler http.Handler, log *slog.Logger) error {
 	httpSrv := &http.Server{
-		Addr:              ":" + cfg.Port,
-		Handler:           srv.Handler(),
+		Addr:              ":" + port,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      20 * time.Second,
@@ -83,7 +104,7 @@ func run(log *slog.Logger) error {
 	}
 	errCh := make(chan error, 1)
 	go func() {
-		log.Info("listening", "port", cfg.Port, "model", cfg.GeminiModel)
+		log.Info("listening", "port", port)
 		errCh <- httpSrv.ListenAndServe()
 	}()
 	select {

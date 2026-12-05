@@ -6,6 +6,7 @@ import (
 	"crypto/sha1"
 	"encoding/base64"
 	"encoding/xml"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -164,4 +165,89 @@ func TestGuess(t *testing.T) {
 	if strings.Join(p.Symptoms, ",") != "caterpillar,holes,sawdust" {
 		t.Fatalf("symptoms %v", p.Symptoms)
 	}
+}
+
+func TestIntent(t *testing.T) {
+	for speech, want := range map[string]string{
+		"mere pest main problem h": "pests", "I want to buy urea": "inputs", "sell my wheat": "sell",
+		"connect me to a person": "agent", "hello": "",
+	} {
+		if got := intent(speech); got != want {
+			t.Errorf("intent(%q) = %q, want %q", speech, got, want)
+		}
+	}
+}
+
+func TestAfterAnswer(t *testing.T) {
+	h, _ := setup(t)
+	tests := []struct{ speech, want string }{
+		{"agent", "<Dial>+911234567890</Dial>"},
+		{"menu", "/voice/incoming?k="},
+		{"no thanks", "<Hangup>"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.speech, func(t *testing.T) {
+			if body := post(h, "/voice/after", url.Values{"SpeechResult": {tt.speech}}, true).Body.String(); !strings.Contains(body, tt.want) {
+				t.Fatalf("got %s", body)
+			}
+		})
+	}
+}
+
+func TestAnswerEdgeCases(t *testing.T) {
+	h, _ := setup(t)
+	tests := []struct{ name, path, speech, want string }{
+		{"unknown_module_restarts", "/voice/answer?m=weather", "anything", "/voice/incoming?k="},
+		{"silence_reasks", "/voice/answer?m=sell", "", `action="https://example.test/voice/answer?m=sell&amp;k=`},
+		{"agent_mid_question", "/voice/answer?m=sell", "please connect an agent", "<Dial>"},
+		{"unknown_district_is_announced", "/voice/answer?m=sell", "paddy 20 quintals 1950", "I did not catch your district"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if body := post(h, tt.path, url.Values{"SpeechResult": {tt.speech}}, true).Body.String(); !strings.Contains(body, tt.want) {
+				t.Fatalf("got %s", body)
+			}
+		})
+	}
+}
+
+func TestAnswerAdvisorFailureGoesToAgent(t *testing.T) {
+	st, _ := store.Load()
+	h := New(Options{Advisors: []advisor.Advisor{failingAdvisor{}}, Store: st, AuthToken: token, PublicURL: public,
+		AgentPhone: "+911234567890", Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	mux := http.NewServeMux()
+	h.Register(mux)
+	body := post(mux, "/voice/answer?m=sell", url.Values{"SpeechResult": {"paddy Gaya 20 1950"}}, true).Body.String()
+	if !strings.Contains(body, "Connecting you to a person") || !strings.Contains(body, "<Dial>") {
+		t.Fatalf("got %s", body)
+	}
+}
+
+type failingAdvisor struct{}
+
+func (failingAdvisor) Meta() advisor.Meta { return advisor.Meta{Name: "sell"} }
+func (failingAdvisor) Handle(context.Context, advisor.FarmerContext, url.Values) (advisor.Verdict, error) {
+	return advisor.Verdict{}, errors.New("store broken")
+}
+
+func TestUnderstandPrefersAIAndFallsBack(t *testing.T) {
+	ai := &aiFake{resp: `{"district":"Purnia","crop":"maize","quintals":12,"offer":1750}`}
+	c := understand(context.Background(), ai, "sell", "makka bechna hai", []string{"Purnia"}, nil)
+	if c.District != "Purnia" || c.Form.Get("offer") != "1750" || c.Form.Get("quintals") != "12" {
+		t.Fatalf("AI fields: %+v", c)
+	}
+	c = understand(context.Background(), &aiFake{resp: "not json"}, "sell", "paddy Gaya 20 quintals 1950", []string{"Gaya"}, nil)
+	if c.District != "Gaya" || c.Form.Get("offer") != "1950" {
+		t.Fatalf("keyword fallback: %+v", c)
+	}
+	inputs := understand(context.Background(), nil, "inputs", "urea 480 per bag 3 bags no bill", nil, nil)
+	if inputs.Form.Get("product") != "urea" || inputs.Form.Get("bill") != "" || inputs.Form.Get("sealed") != "on" {
+		t.Fatalf("inputs form: %v", inputs.Form)
+	}
+}
+
+type aiFake struct{ resp string }
+
+func (a *aiFake) GenerateJSON(context.Context, string, string, map[string]any) (string, error) {
+	return a.resp, nil
 }

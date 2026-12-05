@@ -76,7 +76,7 @@ func (h *Handler) requireTwilio(next http.HandlerFunc) http.HandlerFunc {
 		}
 		h.log.Info("voice request", "path", r.URL.Path, "module", r.URL.Query().Get("m"),
 			"has_signature", r.Header.Get("X-Twilio-Signature") != "", "has_key", r.URL.Query().Get("k") != "",
-			"speech", r.PostForm.Get("SpeechResult"), "call_status", r.PostForm.Get("CallStatus"))
+			"call_status", r.PostForm.Get("CallStatus")) // never log what the farmer said
 		if !h.fromTwilio(r) {
 			h.log.Warn("rejected voice request: bad or missing Twilio signature",
 				"checked_url", h.publicURL+r.URL.Path, "has_signature", r.Header.Get("X-Twilio-Signature") != "",

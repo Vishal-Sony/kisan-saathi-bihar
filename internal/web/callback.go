@@ -2,11 +2,9 @@ package web
 
 import (
 	"context"
-	"net"
 	"net/http"
 	"regexp"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -34,50 +32,6 @@ func mask(n string) string {
 		return "****"
 	}
 	return strings.Repeat("*", len(n)-4) + n[len(n)-4:]
-}
-
-// limiter allows one event per key per window. It protects the paid call
-// API from abuse; memory is bounded by pruning expired keys.
-type limiter struct {
-	mu     sync.Mutex
-	window time.Duration
-	last   map[string]time.Time
-	now    func() time.Time
-}
-
-func newLimiter(window time.Duration, now func() time.Time) *limiter {
-	return &limiter{window: window, last: map[string]time.Time{}, now: now}
-}
-
-func (l *limiter) allow(keys ...string) bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	t := l.now()
-	for k, at := range l.last {
-		if t.Sub(at) >= l.window {
-			delete(l.last, k)
-		}
-	}
-	for _, k := range keys {
-		if _, busy := l.last[k]; busy {
-			return false
-		}
-	}
-	for _, k := range keys {
-		l.last[k] = t
-	}
-	return true
-}
-
-func clientIP(r *http.Request) string {
-	if f := r.Header.Get("X-Forwarded-For"); f != "" {
-		return strings.TrimSpace(strings.Split(f, ",")[0])
-	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }
 
 func (s *Server) handleCallbackForm(w http.ResponseWriter, r *http.Request) {

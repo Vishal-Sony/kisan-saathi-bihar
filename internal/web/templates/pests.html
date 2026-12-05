@@ -7,7 +7,7 @@
   <fieldset>
     <legend>What do you see?</legend>
     <div class="choices choices-pics">
-      {{range .Body.Data.Symptoms}}<label class="choice pic"><input type="checkbox" name="symptom" value="{{.ID}}"{{if hasValue $v "symptom" .ID}}checked{{end}}> <span class="pic-icon" aria-hidden="true">{{.Icon}}</span> {{.Label}}</label>{{end}}
+      {{range .Body.Data.Symptoms}}<label class="choice pic"><input type="checkbox" name="symptom" value="{{.ID}}" {{if hasValue $v "symptom" .ID}}checked{{end}}> <span class="pic-icon" aria-hidden="true">{{.Icon}}</span> {{.Label}}</label>{{end}}
     </div>
   </fieldset>
   <fieldset>

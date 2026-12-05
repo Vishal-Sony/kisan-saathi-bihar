@@ -39,3 +39,9 @@ func TestNumber(t *testing.T) {
 		})
 	}
 }
+
+func TestInputErrorMessage(t *testing.T) {
+	if (&InputError{Field: "offer", Msg: "Please enter a price."}).Error() != "offer: Please enter a price." {
+		t.Fatal("unexpected error text")
+	}
+}

@@ -28,7 +28,9 @@ type Handler struct {
 	agentPhone string
 	log        *slog.Logger
 	now        func() time.Time
-	key        string // secret added to webhook URLs; see callKey
+	key        string   // secret added to webhook URLs; see callKey
+	districts  []string // district names, for speech understanding
+	symptoms   []string // symptom ids, for speech understanding
 }
 
 // Options configures the voice Handler.
@@ -54,6 +56,12 @@ func New(o Options) *Handler {
 	for _, a := range o.Advisors {
 		h.advisors[a.Meta().Name] = a
 	}
+	for _, d := range o.Store.Districts() {
+		h.districts = append(h.districts, d.Name)
+	}
+	for _, sy := range o.Store.Symptoms() {
+		h.symptoms = append(h.symptoms, sy.ID)
+	}
 	return h
 }
 
@@ -74,7 +82,7 @@ var modulePrompts = map[string]string{
 }
 
 func (h *Handler) incoming(w http.ResponseWriter, _ *http.Request) {
-	writeTwiML(w, ask(h.withKey("/voice/menu"), menuPrompt, "sell, seed, fertiliser, pest, agent"), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
+	writeTwiML(w, ask(h.withKey("/voice/menu"), menuPrompt, "sell, seed, fertiliser, pest, agent"), h.restart())
 }
 
 // intent maps what the caller said to a module, "agent", or "" when unclear.
@@ -104,9 +112,9 @@ func (h *Handler) menu(w http.ResponseWriter, r *http.Request) {
 	case m == "agent":
 		h.toAgent(w)
 	case modulePrompts[m] != "" && h.advisors[m] != nil:
-		writeTwiML(w, ask(h.withKey("/voice/answer?m="+m), modulePrompts[m], ""), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
+		writeTwiML(w, h.askFor(m, modulePrompts[m]), h.restart())
 	default:
-		writeTwiML(w, sayText("Sorry, I did not understand."), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
+		writeTwiML(w, sayText("Sorry, I did not understand."), h.restart())
 	}
 }
 
@@ -115,7 +123,7 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 	a, ok := h.advisors[m]
 	speech := strings.TrimSpace(r.PostForm.Get("SpeechResult"))
 	if !ok {
-		writeTwiML(w, redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
+		writeTwiML(w, h.restart())
 		return
 	}
 	if intent(speech) == "agent" {
@@ -123,16 +131,16 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if speech == "" {
-		writeTwiML(w, ask(h.withKey("/voice/answer?m="+m), modulePrompts[m], ""), redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
+		writeTwiML(w, h.askFor(m, modulePrompts[m]), h.restart())
 		return
 	}
-	c := understand(r.Context(), h.ai, m, speech, h.districtNames(), h.symptomIDs())
+	c := understand(r.Context(), h.ai, m, speech, h.districts, h.symptoms)
 	fc, note := h.context(c)
 	v, err := a.Handle(r.Context(), fc, c.Form)
 	var inErr *advisor.InputError
 	switch {
 	case errors.As(err, &inErr):
-		writeTwiML(w, ask(h.withKey("/voice/answer?m="+m), "Sorry, I missed something. "+inErr.Msg+" "+modulePrompts[m], ""))
+		writeTwiML(w, h.askFor(m, "Sorry, I missed something. "+inErr.Msg+" "+modulePrompts[m]))
 	case err != nil:
 		h.log.Error("voice advisor failed", "module", m, "err", err)
 		writeTwiML(w, sayText("Sorry, something went wrong. Connecting you to a person."), dial{Number: h.agentPhone})
@@ -149,10 +157,20 @@ func (h *Handler) after(w http.ResponseWriter, r *http.Request) {
 	case intent(speech) == "agent":
 		h.toAgent(w)
 	case strings.Contains(speech, "menu") || intent(speech) != "":
-		writeTwiML(w, redirect{Method: "POST", URL: h.withKey("/voice/incoming")})
+		writeTwiML(w, h.restart())
 	default:
 		writeTwiML(w, sayText("Thank you for calling Kisan Saathi."), hangup{})
 	}
+}
+
+// restart sends the caller back to the main menu.
+func (h *Handler) restart() redirect {
+	return redirect{Method: "POST", URL: h.withKey("/voice/incoming")}
+}
+
+// askFor prompts the caller for a module's details.
+func (h *Handler) askFor(module, prompt string) gather {
+	return ask(h.withKey("/voice/answer?m="+module), prompt, "")
 }
 
 func (h *Handler) toAgent(w http.ResponseWriter) {
@@ -172,22 +190,6 @@ func (h *Handler) context(c call) (advisor.FarmerContext, string) {
 		crop = "paddy"
 	}
 	return advisor.FarmerContext{District: d.Name, Zone: advisor.Zone(d.Zone), Crop: crop, Acres: 1, Month: h.now().Month()}, note
-}
-
-func (h *Handler) districtNames() []string {
-	var out []string
-	for _, d := range h.store.Districts() {
-		out = append(out, d.Name)
-	}
-	return out
-}
-
-func (h *Handler) symptomIDs() []string {
-	var out []string
-	for _, s := range h.store.Symptoms() {
-		out = append(out, s.ID)
-	}
-	return out
 }
 
 // IncomingURL is the webhook to give Twilio when placing a call: public URL plus the call key.

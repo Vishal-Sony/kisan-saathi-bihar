@@ -35,6 +35,7 @@ type Server struct {
 	routes     []Registrar
 	caller     CallBacker // nil disables call-back
 	callLimit  *limiter
+	askLimit   *rateLimiter
 }
 
 // Options configures a Server.
@@ -52,6 +53,9 @@ type Options struct {
 // callWindow is the minimum gap between call-backs to the same number or from the same visitor.
 const callWindow = 2 * time.Minute
 
+// asksPerMinute caps module submissions per visitor, protecting the AI quota from abuse.
+const asksPerMinute = 20
+
 // Registrar adds its own routes to the server's mux.
 type Registrar interface {
 	Register(mux *http.ServeMux)
@@ -64,6 +68,7 @@ func NewServer(o Options) (*Server, error) {
 		s.now = time.Now
 	}
 	s.callLimit = newLimiter(callWindow, s.now)
+	s.askLimit = newRateLimiter(asksPerMinute, time.Minute, s.now)
 	names := make([]string, 0, len(o.Advisors))
 	for _, a := range o.Advisors {
 		m := a.Meta()
@@ -119,7 +124,7 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, http.StatusOK, "home", "Home", tiles)
 }
 
-// moduleName maps the request path ("/sell") to a registered advisor.
+// module maps the request path ("/sell") to a registered advisor.
 func (s *Server) module(r *http.Request) (advisor.Advisor, string) {
 	name := strings.TrimPrefix(r.URL.Path, "/")
 	return s.advisors[name], name
@@ -147,6 +152,10 @@ func (s *Server) handleModuleSubmit(w http.ResponseWriter, r *http.Request) {
 	p := s.profileFrom(r)
 	if p == nil {
 		http.Redirect(w, r, "/profile?next=/"+name, http.StatusSeeOther)
+		return
+	}
+	if !s.askLimit.allow(clientIP(r)) {
+		s.renderError(w, r, http.StatusTooManyRequests, "Too many checks", "Please wait a minute and try again, or talk to a person.", "/"+name)
 		return
 	}
 	if err := r.ParseForm(); err != nil {
