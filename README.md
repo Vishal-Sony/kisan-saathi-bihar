@@ -62,6 +62,13 @@ Browser (basic phone)        Phone call (any phone)
 ```
 - **Web:** pages are server-rendered with `html/template`, need no JavaScript, weigh under 50 KB, and use one design-token file (`static/tokens.css`). A small script adds read-aloud (the phone's own speech engine, which works offline) and a service worker for offline use.
 - **Phone:** `/voice/*` Twilio webhooks. *Call me for free* places an outbound call (Indian mobile validation, per-number and per-visitor rate limits). Requests are verified by Twilio signature or by a secret key in the webhook URL.
+- **AI safety:**
+  - The AI never receives free text in module checks, only validated values.
+  - Model output can only change words, never levels or numbers.
+  - Chat answers are shown only if every price in them exists in our reference data, so injected or invented prices are dropped.
+  - The farmer's message is passed to the model as data, not instructions.
+  - The AI has no tools or actions, and all output is escaped.
+- **Rate limits:** checks and chat are limited to 20 per minute per visitor, and call-backs to 1 per number and per visitor every 2 minutes.
 - **Security:** strict CSP and security headers, 64 KB body limit, validation of every input, a cookie-only profile (no PII stored), secrets only from the environment, and a distroless non-root container.
 - **Testing:** table-driven tests for every rule, context tests per module, handler tests with `httptest`, a fake AI and fake weather, and Twilio's published signature example. CI runs `gofmt`, `go vet` and `go test -race` on every push.
 
