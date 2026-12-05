@@ -7,6 +7,8 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"net/url"
+	"slices"
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
 )
@@ -38,6 +40,7 @@ var funcs = template.FuncMap{
 			return "Warning"
 		}
 	},
+	"hasValue":    func(v url.Values, key, want string) bool { return slices.Contains(v[key], want) },
 	"chartHeight": func(c *advisor.Chart) int { return len(c.Bars) * chartRow },
 	"barTextY":    func(i int) int { return i*chartRow + 14 },
 	"barY":        func(i int) int { return i*chartRow + 20 },

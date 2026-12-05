@@ -367,5 +367,243 @@
       "source": "Kisan Call Centre, Ministry of Agriculture (mkisan.gov.in)",
       "asOf": "2025"
     }
+  ],
+  "symptoms": [
+    {
+      "id": "holes",
+      "label": "Holes or torn leaves",
+      "icon": "🍃"
+    },
+    {
+      "id": "sawdust",
+      "label": "Sawdust-like waste in the leaf funnel",
+      "icon": "🟤"
+    },
+    {
+      "id": "caterpillar",
+      "label": "Caterpillars on the plant",
+      "icon": "🐛"
+    },
+    {
+      "id": "deadheart",
+      "label": "Centre shoot dried up",
+      "icon": "🥀"
+    },
+    {
+      "id": "whiteear",
+      "label": "White, empty ears or panicles",
+      "icon": "🌾"
+    },
+    {
+      "id": "spots",
+      "label": "Brown or grey spots on leaves",
+      "icon": "🟫"
+    },
+    {
+      "id": "powder",
+      "label": "Yellow or orange powder on leaves",
+      "icon": "🟧"
+    },
+    {
+      "id": "yellowing",
+      "label": "Leaves turning yellow",
+      "icon": "💛"
+    },
+    {
+      "id": "insects",
+      "label": "Small insects at the base or on leaves",
+      "icon": "🦟"
+    },
+    {
+      "id": "patches",
+      "label": "Plants drying in round patches",
+      "icon": "⭕"
+    }
+  ],
+  "pests": [
+    {
+      "id": "faw",
+      "name": "Fall armyworm",
+      "crops": [
+        "maize"
+      ],
+      "stages": [
+        "seedling",
+        "vegetative"
+      ],
+      "symptoms": [
+        "holes",
+        "sawdust",
+        "caterpillar"
+      ],
+      "minHumidity": 60,
+      "isPest": true,
+      "threshold": "Act when about 1 in 10 young plants is damaged.",
+      "cheapAction": "Put a pinch of sand mixed with lime or ash into each damaged leaf funnel. Crush egg masses by hand.",
+      "chemicalAction": "If damage is above the threshold, ask the KVK about an approved spray into the leaf funnel in the evening.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "stemborer",
+      "name": "Stem borer",
+      "crops": [
+        "paddy",
+        "maize"
+      ],
+      "stages": [
+        "vegetative",
+        "flowering"
+      ],
+      "symptoms": [
+        "deadheart",
+        "whiteear",
+        "holes"
+      ],
+      "minHumidity": 0,
+      "isPest": true,
+      "threshold": "Act when about 1 in 20 tillers has a dried centre shoot.",
+      "cheapAction": "Pull out and destroy dried shoots. Put up pheromone traps (5 per acre).",
+      "chemicalAction": "Above the threshold, ask the KVK for an approved granule or spray.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "bph",
+      "name": "Brown planthopper",
+      "crops": [
+        "paddy"
+      ],
+      "stages": [
+        "vegetative",
+        "flowering",
+        "grainfill"
+      ],
+      "symptoms": [
+        "insects",
+        "patches",
+        "yellowing"
+      ],
+      "minHumidity": 75,
+      "isPest": true,
+      "threshold": "Act when you see more than 5 to 10 hoppers per hill at the base.",
+      "cheapAction": "Drain the field for 3 to 4 days. Stop extra urea. Do not spray pesticides that kill the spiders that eat hoppers.",
+      "chemicalAction": "If hoppers keep rising, ask the KVK for an approved spray aimed at the plant base.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "blast",
+      "name": "Rice blast (fungus)",
+      "crops": [
+        "paddy"
+      ],
+      "stages": [
+        "seedling",
+        "vegetative",
+        "flowering"
+      ],
+      "symptoms": [
+        "spots",
+        "whiteear"
+      ],
+      "minHumidity": 85,
+      "isPest": true,
+      "threshold": "Act at the first spindle-shaped grey spots, especially in damp weather.",
+      "cheapAction": "Stop extra urea. Keep water level steady. Remove badly infected plants.",
+      "chemicalAction": "Ask the KVK for an approved fungicide spray if spots are spreading.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "blight",
+      "name": "Leaf blight (fungus)",
+      "crops": [
+        "maize"
+      ],
+      "stages": [
+        "vegetative",
+        "flowering"
+      ],
+      "symptoms": [
+        "spots"
+      ],
+      "minHumidity": 80,
+      "isPest": true,
+      "threshold": "Act when long grey-brown spots spread to the upper leaves.",
+      "cheapAction": "Remove and burn the worst leaves. Keep good spacing for air.",
+      "chemicalAction": "Ask the KVK for an approved fungicide spray if it spreads upward.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "rust",
+      "name": "Wheat rust (fungus)",
+      "crops": [
+        "wheat"
+      ],
+      "stages": [
+        "vegetative",
+        "flowering"
+      ],
+      "symptoms": [
+        "powder",
+        "yellowing"
+      ],
+      "minHumidity": 70,
+      "isPest": true,
+      "threshold": "Act as soon as you see powdery stripes or spots; rust spreads fast in cool damp weather.",
+      "cheapAction": "Report it to the KVK quickly so nearby fields are warned.",
+      "chemicalAction": "Ask the KVK for an approved fungicide spray right away.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "aphid",
+      "name": "Aphids",
+      "crops": [
+        "wheat",
+        "maize"
+      ],
+      "stages": [
+        "vegetative",
+        "flowering",
+        "grainfill"
+      ],
+      "symptoms": [
+        "insects",
+        "yellowing"
+      ],
+      "minHumidity": 0,
+      "isPest": true,
+      "threshold": "Act when most leaves on many plants have insect colonies.",
+      "cheapAction": "Spray neem oil (5 ml per litre of water with a little soap) in the evening.",
+      "chemicalAction": "Only if neem fails, ask the KVK for an approved spray.",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    },
+    {
+      "id": "nitrogen",
+      "name": "Lack of nitrogen (not a pest)",
+      "crops": [
+        "paddy",
+        "wheat",
+        "maize"
+      ],
+      "stages": [
+        "seedling",
+        "vegetative"
+      ],
+      "symptoms": [
+        "yellowing"
+      ],
+      "minHumidity": 0,
+      "isPest": false,
+      "threshold": "Older, lower leaves turn yellow first across the whole field.",
+      "cheapAction": "Apply the next split dose of urea as recommended. Do not buy pesticide for this.",
+      "chemicalAction": "",
+      "source": "Indicative; ICAR / state agriculture university advisories",
+      "asOf": "2025"
+    }
   ]
 }

@@ -102,6 +102,28 @@ type ComplaintRoute struct {
 	Sourced
 }
 
+// Symptom is something a farmer can see in the field.
+type Symptom struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	Icon  string `json:"icon"`
+}
+
+// Pest is a pest, disease or deficiency with the symptoms and conditions that point to it.
+type Pest struct {
+	ID             string   `json:"id"`
+	Name           string   `json:"name"`
+	Crops          []string `json:"crops"`
+	Stages         []string `json:"stages"`
+	Symptoms       []string `json:"symptoms"`
+	MinHumidity    float64  `json:"minHumidity"` // humidity (%) above which it spreads faster; 0 if weather does not matter
+	IsPest         bool     `json:"isPest"`
+	Threshold      string   `json:"threshold"`
+	CheapAction    string   `json:"cheapAction"`
+	ChemicalAction string   `json:"chemicalAction"`
+	Sourced
+}
+
 type seed struct {
 	Districts     []District       `json:"districts"`
 	Crops         []Crop           `json:"crops"`
@@ -113,6 +135,8 @@ type seed struct {
 	InputProducts []InputProduct   `json:"inputProducts"`
 	Doses         []Dose           `json:"doses"`
 	Complaints    []ComplaintRoute `json:"complaintRoutes"`
+	Symptoms      []Symptom        `json:"symptoms"`
+	Pests         []Pest           `json:"pests"`
 }
 
 // Store provides indexed, read-only access to the reference data.
@@ -227,6 +251,25 @@ func (st *Store) validate() error {
 			errs = append(errs, fmt.Errorf("product %q: no complaint route for type %q", p.ID, p.Type))
 		}
 	}
+	symptoms := map[string]bool{}
+	for _, sy := range st.order.Symptoms {
+		symptoms[sy.ID] = true
+	}
+	for _, p := range st.order.Pests {
+		if p.Source == "" || p.AsOf == "" {
+			errs = append(errs, fmt.Errorf("pest %q: missing source/asOf", p.ID))
+		}
+		for _, c := range p.Crops {
+			if _, ok := st.crops[c]; !ok {
+				errs = append(errs, fmt.Errorf("pest %q: unknown crop %q", p.ID, c))
+			}
+		}
+		for _, sy := range p.Symptoms {
+			if !symptoms[sy] {
+				errs = append(errs, fmt.Errorf("pest %q: unknown symptom %q", p.ID, sy))
+			}
+		}
+	}
 	return errors.Join(errs...)
 }
 
@@ -289,3 +332,9 @@ func (st *Store) Complaint(inputType string) (ComplaintRoute, bool) {
 	c, ok := st.complaint[inputType]
 	return c, ok
 }
+
+// Symptoms returns all symptoms in seed order, for the picker.
+func (st *Store) Symptoms() []Symptom { return append([]Symptom(nil), st.order.Symptoms...) }
+
+// Pests returns all pests, diseases and deficiencies.
+func (st *Store) Pests() []Pest { return append([]Pest(nil), st.order.Pests...) }

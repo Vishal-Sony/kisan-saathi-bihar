@@ -13,10 +13,12 @@ import (
 
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/inputcheck"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/pestwatch"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/advisor/sellsmart"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/ai"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/config"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/store"
+	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/weather"
 	"github.com/Vishal-Sony/kisan-saathi-bihar/internal/web"
 )
 
@@ -53,6 +55,7 @@ func run(log *slog.Logger) error {
 
 	advisors := []advisor.Advisor{
 		inputcheck.New(st, refiner),
+		pestwatch.New(st, refiner, weather.NewOpenMeteo(), log),
 		sellsmart.New(st, refiner),
 	}
 	srv, err := web.NewServer(web.Options{Store: st, Advisors: advisors, Log: log, AgentPhone: cfg.AgentPhone})

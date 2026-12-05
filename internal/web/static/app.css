@@ -53,7 +53,11 @@ input, select, textarea {
 fieldset { border: var(--stroke) solid var(--line); border-radius: var(--radius); padding: var(--space-2); margin: 0; }
 .choices { display: grid; gap: var(--space-1); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .choice { display: flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-1); border: 2px solid var(--line); border-radius: 12px; font-weight: 400; }
-.choice input { width: 1.5rem; min-height: 1.5rem; }
+.choice input { width: 1.5rem; min-height: 1.5rem; flex: none; }
+.choices-pics { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.pic { padding: var(--space-1); }
+.pic-icon { font-size: 1.75rem; line-height: 1; }
+.choice:has(input:checked) { border-color: var(--field); background: var(--good-soft); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
   min-height: var(--tap); padding: 0.75rem var(--space-3); border-radius: var(--radius-btn);

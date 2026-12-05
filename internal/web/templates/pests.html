@@ -1,0 +1,29 @@
+{{define "content"}}
+<h1>{{.Body.Meta.Title}}</h1>
+<p class="lead">Tick what you see on your {{.Profile.CropName}}. We check it with your local weather.</p>
+{{with .Body.Error}}<p class="error-box" role="alert">{{.}}</p>{{end}}
+{{$v := .Body.Values}}
+<form method="post" action="/pests">
+  <fieldset>
+    <legend>What do you see?</legend>
+    <div class="choices choices-pics">
+      {{range .Body.Data.Symptoms}}<label class="choice pic"><input type="checkbox" name="symptom" value="{{.ID}}"{{if hasValue $v "symptom" .ID}}checked{{end}}> <span class="pic-icon" aria-hidden="true">{{.Icon}}</span> {{.Label}}</label>{{end}}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Crop stage</legend>
+    <div class="choices">
+      {{range .Body.Data.Stages}}<label class="choice"><input type="radio" name="stage" value="{{.ID}}" {{if eq .ID ($v.Get "stage")}}checked{{end}} required> {{.Label}}</label>{{end}}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>How much of the field?</legend>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="spread" value="few" {{if eq ($v.Get "spread") "few"}}checked{{end}} required> A few plants</label>
+      <label class="choice"><input type="radio" name="spread" value="some" {{if eq ($v.Get "spread") "some"}}checked{{end}}> Some patches</label>
+      <label class="choice"><input type="radio" name="spread" value="many" {{if eq ($v.Get "spread") "many"}}checked{{end}}> Much of the field</label>
+    </div>
+  </fieldset>
+  <button class="btn" type="submit">Find the problem</button>
+</form>
+{{end}}

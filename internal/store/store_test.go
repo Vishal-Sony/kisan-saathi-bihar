@@ -50,6 +50,7 @@ func TestValidateRejectsBadData(t *testing.T) {
 		{"missing_source", `{"crops":[{"id":"paddy"}],"msp":[{"crop":"paddy","perQuintal":1}]}`, "missing source"},
 		{"bad_zone", `{"districts":[{"name":"X","zone":"east"}]}`, "bad zone"},
 		{"bad_json", `{`, "decode"},
+		{"pest_unknown_symptom", `{"crops":[{"id":"paddy"}],"pests":[{"id":"x","crops":["paddy"],"symptoms":["glow"],"source":"s","asOf":"a"}]}`, "unknown symptom"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

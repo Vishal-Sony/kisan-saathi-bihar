@@ -1,7 +1,7 @@
 // Service worker: keeps the app usable when the network drops in the field.
 // Pages: network first, cached copy if offline. Static files: cache first.
-const CACHE = "ks-v2";
-const SHELL = ["/", "/sell", "/inputs", "/profile", "/static/tokens.css", "/static/app.css", "/static/app.js",
+const CACHE = "ks-v3";
+const SHELL = ["/", "/sell", "/inputs", "/pests", "/profile", "/static/tokens.css", "/static/app.css", "/static/app.js",
   "/static/fonts/patrick-hand.woff2", "/offline-rules.json"];
 
 self.addEventListener("install", (e) => {
