@@ -1,4 +1,4 @@
-# Kisan Saathi: a fair deal at every stage
+# Kisan Saathi: a fair deal at every stage (Completely developed by ai, Only planning and structure was determined by me)
 
 ![ci](https://github.com/Vishal-Sony/kisan-saathi-bihar/actions/workflows/ci.yml/badge.svg)
 
